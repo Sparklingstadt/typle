@@ -6602,5 +6602,203 @@
     ]
    }
   ]
+ },
+ {
+  "catalogId": "pack-english-eiken-pre2-idioms-1",
+  "version": 1,
+  "pack": {
+   "id": "pack-english-eiken-pre2-idioms-1",
+   "name": "英語：英検準2級レベル熟語",
+   "category": "語学",
+   "tags": [
+    "英語"
+   ],
+   "createdAt": "2026-11-28T00:00:00.000Z",
+   "origin": {
+    "catalogId": "pack-english-eiken-pre2-idioms-1",
+    "version": 1
+   }
+  },
+  "lists": [
+   {
+    "id": "english-eiken-pre2-idioms-1",
+    "name": "英検準2級レベル（熟語1）",
+    "levels": [
+     "熟語1"
+    ],
+    "records": [],
+    "createdAt": "2026-11-28T00:00:00.000Z",
+    "packId": "pack-english-eiken-pre2-idioms-1",
+    "wordCount": 40,
+    "sample": [
+     "a number of",
+     "a variety of",
+     "according to"
+    ]
+   },
+   {
+    "id": "english-eiken-pre2-idioms-2",
+    "name": "英検準2級レベル（熟語2）",
+    "levels": [
+     "熟語2"
+    ],
+    "records": [],
+    "createdAt": "2026-11-28T00:00:00.000Z",
+    "packId": "pack-english-eiken-pre2-idioms-1",
+    "wordCount": 40,
+    "sample": [
+     "be tired of",
+     "be used to",
+     "be worried about"
+    ]
+   },
+   {
+    "id": "english-eiken-pre2-idioms-3",
+    "name": "英検準2級レベル（熟語3）",
+    "levels": [
+     "熟語3"
+    ],
+    "records": [],
+    "createdAt": "2026-11-28T00:00:00.000Z",
+    "packId": "pack-english-eiken-pre2-idioms-1",
+    "wordCount": 40,
+    "sample": [
+     "for the first time",
+     "get along with",
+     "get better"
+    ]
+   },
+   {
+    "id": "english-eiken-pre2-idioms-4",
+    "name": "英検準2級レベル（熟語4）",
+    "levels": [
+     "熟語4"
+    ],
+    "records": [],
+    "createdAt": "2026-11-28T00:00:00.000Z",
+    "packId": "pack-english-eiken-pre2-idioms-1",
+    "wordCount": 40,
+    "sample": [
+     "instead of",
+     "just in case",
+     "keep in touch"
+    ]
+   },
+   {
+    "id": "english-eiken-pre2-idioms-5",
+    "name": "英検準2級レベル（熟語5）",
+    "levels": [
+     "熟語5"
+    ],
+    "records": [],
+    "createdAt": "2026-11-28T00:00:00.000Z",
+    "packId": "pack-english-eiken-pre2-idioms-1",
+    "wordCount": 40,
+    "sample": [
+     "right away",
+     "run away",
+     "run out of"
+    ]
+   }
+  ]
+ },
+ {
+  "catalogId": "pack-english-eiken-2-idioms-1",
+  "version": 1,
+  "pack": {
+   "id": "pack-english-eiken-2-idioms-1",
+   "name": "英語：英検2級レベル熟語",
+   "category": "語学",
+   "tags": [
+    "英語"
+   ],
+   "createdAt": "2026-11-28T00:00:00.000Z",
+   "origin": {
+    "catalogId": "pack-english-eiken-2-idioms-1",
+    "version": 1
+   }
+  },
+  "lists": [
+   {
+    "id": "english-eiken-2-idioms-1",
+    "name": "英検2級レベル（熟語1）",
+    "levels": [
+     "熟語1"
+    ],
+    "records": [],
+    "createdAt": "2026-11-28T00:00:00.000Z",
+    "packId": "pack-english-eiken-2-idioms-1",
+    "wordCount": 40,
+    "sample": [
+     "a great deal of",
+     "account for",
+     "add up"
+    ]
+   },
+   {
+    "id": "english-eiken-2-idioms-2",
+    "name": "英検2級レベル（熟語2）",
+    "levels": [
+     "熟語2"
+    ],
+    "records": [],
+    "createdAt": "2026-11-28T00:00:00.000Z",
+    "packId": "pack-english-eiken-2-idioms-1",
+    "wordCount": 40,
+    "sample": [
+     "be involved in",
+     "be jealous of",
+     "be obliged to"
+    ]
+   },
+   {
+    "id": "english-eiken-2-idioms-3",
+    "name": "英検2級レベル（熟語3）",
+    "levels": [
+     "熟語3"
+    ],
+    "records": [],
+    "createdAt": "2026-11-28T00:00:00.000Z",
+    "packId": "pack-english-eiken-2-idioms-1",
+    "wordCount": 40,
+    "sample": [
+     "die out",
+     "do away with",
+     "drop out"
+    ]
+   },
+   {
+    "id": "english-eiken-2-idioms-4",
+    "name": "英検2級レベル（熟語4）",
+    "levels": [
+     "熟語4"
+    ],
+    "records": [],
+    "createdAt": "2026-11-28T00:00:00.000Z",
+    "packId": "pack-english-eiken-2-idioms-1",
+    "wordCount": 40,
+    "sample": [
+     "in the meantime",
+     "in the presence of",
+     "keep away from"
+    ]
+   },
+   {
+    "id": "english-eiken-2-idioms-5",
+    "name": "英検2級レベル（熟語5）",
+    "levels": [
+     "熟語5"
+    ],
+    "records": [],
+    "createdAt": "2026-11-28T00:00:00.000Z",
+    "packId": "pack-english-eiken-2-idioms-1",
+    "wordCount": 40,
+    "sample": [
+     "put forward",
+     "put out",
+     "put up with"
+    ]
+   }
+  ]
  }
 ]
