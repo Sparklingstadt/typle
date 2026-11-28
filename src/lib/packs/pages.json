@@ -381,5 +381,10 @@
   "slug": "eiken-2-english-idioms",
   "catalogId": "pack-english-eiken-2-idioms-1",
   "description": "英検2級レベルの英熟語200個を、40個ずつ5つのリストで打って覚えます。put up with・take advantage of など、長文や会話で使う熟語に日本語の意味が付いています。"
+ },
+ {
+  "slug": "japanese-yojijukugo",
+  "catalogId": "pack-japanese-yojijukugo-1",
+  "description": "四字熟語200個を、読みをローマ字で打って覚えます。一期一会・以心伝心から情状酌量まで、読みの短い順に5つのリストに分け、それぞれ読みと意味が付いています。"
  }
 ]

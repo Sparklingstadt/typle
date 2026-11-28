@@ -302,6 +302,11 @@ import list298 from './english-eiken-2-idioms-2.json'
 import list299 from './english-eiken-2-idioms-3.json'
 import list300 from './english-eiken-2-idioms-4.json'
 import list301 from './english-eiken-2-idioms-5.json'
+import list302 from './japanese-yojijukugo-1.json'
+import list303 from './japanese-yojijukugo-2.json'
+import list304 from './japanese-yojijukugo-3.json'
+import list305 from './japanese-yojijukugo-4.json'
+import list306 from './japanese-yojijukugo-5.json'
 
 const commands: SavedWordList[] = [
   list0,
@@ -606,6 +611,11 @@ const commands: SavedWordList[] = [
   list299,
   list300,
   list301,
+  list302,
+  list303,
+  list304,
+  list305,
+  list306,
 ].map(list => ({
   ...list,
   words: list.words.map(word => {

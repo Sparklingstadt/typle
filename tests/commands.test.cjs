@@ -171,6 +171,7 @@ test('the initial lists decode in Typle with their own ids and names', () => {
     ['japanese-romaji', [40, 40, 40]],
     ['english-eiken-pre2-words-1', [40]], ['english-eiken-pre2-words-2', [40]], ['english-eiken-pre2-words-3', [40]], ['english-eiken-pre2-words-4', [40]], ['english-eiken-pre2-words-5', [40]], ['english-eiken-pre2-words-6', [40]], ['english-eiken-pre2-words-7', [40]], ['english-eiken-pre2-words-8', [40]], ['english-eiken-pre2-words-9', [40]], ['english-eiken-pre2-words-10', [40]], ['english-eiken-2-words-1', [40]], ['english-eiken-2-words-2', [40]], ['english-eiken-2-words-3', [40]], ['english-eiken-2-words-4', [40]], ['english-eiken-2-words-5', [40]], ['english-eiken-2-words-6', [40]], ['english-eiken-2-words-7', [40]], ['english-eiken-2-words-8', [40]], ['english-eiken-2-words-9', [40]], ['english-eiken-2-words-10', [40]],
     ['english-eiken-pre2-idioms-1', [40]], ['english-eiken-pre2-idioms-2', [40]], ['english-eiken-pre2-idioms-3', [40]], ['english-eiken-pre2-idioms-4', [40]], ['english-eiken-pre2-idioms-5', [40]], ['english-eiken-2-idioms-1', [40]], ['english-eiken-2-idioms-2', [40]], ['english-eiken-2-idioms-3', [40]], ['english-eiken-2-idioms-4', [40]], ['english-eiken-2-idioms-5', [40]],
+    ['japanese-yojijukugo-1', [40]], ['japanese-yojijukugo-2', [40]], ['japanese-yojijukugo-3', [40]], ['japanese-yojijukugo-4', [40]], ['japanese-yojijukugo-5', [40]],
   ])
   assert.equal(lists.length, commands.length)
   const { initialLists } = require('../src/lib/packs/index.ts')

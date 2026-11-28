@@ -268,3 +268,29 @@ test('the Eiken Pre-2 and Grade 2 idiom packs each hold five lists of 40 English
   }
   assert.equal(new Set(idioms.map(word => word.input)).size, 400)
 })
+
+test('the yojijukugo pack has five lists of 40 four-character idioms, each typed in romaji from its reading', () => {
+  const { newSession, typeInput } = require('../src/lib/typing.ts')
+  const { romajiGuide } = require('../src/lib/romaji.ts')
+  const entry = officialPacks().find(pack => pack.catalogId === 'pack-japanese-yojijukugo-1')
+  assert.equal(entry.pack.name, '日本語：四字熟語')
+  assert.equal(entry.pack.category, '語学')
+  assert.deepEqual(entry.pack.tags, ['日本語'])
+  const lists = initialLists.filter(list => list.group === '日本語：四字熟語')
+  assert.deepEqual(lists.map(list => [list.id, list.levels, list.words.length]), Array.from({ length: 5 }, (_, i) => [`japanese-yojijukugo-${i + 1}`, [`その${i + 1}`], 40]))
+  const words = lists.flatMap(list => list.words)
+  assert.equal(new Set(words.map(word => word.display)).size, 200)
+  // The lists run from the shortest reading to the longest.
+  assert.deepEqual(words.map(word => word.input.length), words.map(word => word.input.length).sort((a, b) => a - b))
+  for (const word of words) {
+    assert.equal(word.input_type, 'word')
+    assert.equal(Array.from(word.display).length, 4, word.display)
+    assert.match(word.input, /^\p{Script=Hiragana}+$/u, word.display)
+    assert.ok(word.annotation.startsWith(`${word.input} / `) && word.annotation.length > word.input.length + 3, word.display)
+    const { rest } = romajiGuide(word.input, 0, '', '')
+    let session = newSession()
+    for (const key of rest) session = typeInput(session, [word], session.input + key, 100)
+    assert.equal(session.finishedAt, 100, word.input)
+    assert.equal(session.mistakes, 0, word.input)
+  }
+})
