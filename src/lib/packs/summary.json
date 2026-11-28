@@ -6800,5 +6800,369 @@
     ]
    }
   ]
+ },
+ {
+  "catalogId": "pack-japanese-yojijukugo-1",
+  "version": 1,
+  "pack": {
+   "id": "pack-japanese-yojijukugo-1",
+   "name": "日本語：四字熟語",
+   "category": "語学",
+   "tags": [
+    "日本語"
+   ],
+   "createdAt": "2026-11-28T00:00:00.000Z",
+   "origin": {
+    "catalogId": "pack-japanese-yojijukugo-1",
+    "version": 1
+   }
+  },
+  "lists": [
+   {
+    "id": "japanese-yojijukugo-1",
+    "name": "日本語：四字熟語（その1）",
+    "levels": [
+     "その1"
+    ],
+    "records": [],
+    "createdAt": "2026-11-28T00:00:00.000Z",
+    "packId": "pack-japanese-yojijukugo-1",
+    "wordCount": 40,
+    "sample": [
+     "是々非々",
+     "自画自賛",
+     "四苦八苦"
+    ]
+   },
+   {
+    "id": "japanese-yojijukugo-2",
+    "name": "日本語：四字熟語（その2）",
+    "levels": [
+     "その2"
+    ],
+    "records": [],
+    "createdAt": "2026-11-28T00:00:00.000Z",
+    "packId": "pack-japanese-yojijukugo-1",
+    "wordCount": 40,
+    "sample": [
+     "以心伝心",
+     "一念発起",
+     "一部始終"
+    ]
+   },
+   {
+    "id": "japanese-yojijukugo-3",
+    "name": "日本語：四字熟語（その3）",
+    "levels": [
+     "その3"
+    ],
+    "records": [],
+    "createdAt": "2026-11-28T00:00:00.000Z",
+    "packId": "pack-japanese-yojijukugo-1",
+    "wordCount": 40,
+    "sample": [
+     "前代未聞",
+     "前途洋々",
+     "千変万化"
+    ]
+   },
+   {
+    "id": "japanese-yojijukugo-4",
+    "name": "日本語：四字熟語（その4）",
+    "levels": [
+     "その4"
+    ],
+    "records": [],
+    "createdAt": "2026-11-28T00:00:00.000Z",
+    "packId": "pack-japanese-yojijukugo-1",
+    "wordCount": 40,
+    "sample": [
+     "群雄割拠",
+     "軽挙妄動",
+     "公明正大"
+    ]
+   },
+   {
+    "id": "japanese-yojijukugo-5",
+    "name": "日本語：四字熟語（その5）",
+    "levels": [
+     "その5"
+    ],
+    "records": [],
+    "createdAt": "2026-11-28T00:00:00.000Z",
+    "packId": "pack-japanese-yojijukugo-1",
+    "wordCount": 40,
+    "sample": [
+     "平身低頭",
+     "傍若無人",
+     "抱腹絶倒"
+    ]
+   }
+  ]
+ },
+ {
+  "catalogId": "pack-japanese-kotowaza-1",
+  "version": 1,
+  "pack": {
+   "id": "pack-japanese-kotowaza-1",
+   "name": "日本語：ことわざ",
+   "category": "語学",
+   "tags": [
+    "日本語"
+   ],
+   "createdAt": "2026-11-28T00:00:00.000Z",
+   "origin": {
+    "catalogId": "pack-japanese-kotowaza-1",
+    "version": 1
+   }
+  },
+  "lists": [
+   {
+    "id": "japanese-kotowaza-1",
+    "name": "日本語：ことわざ（その1）",
+    "levels": [
+     "その1"
+    ],
+    "records": [],
+    "createdAt": "2026-11-28T00:00:00.000Z",
+    "packId": "pack-japanese-kotowaza-1",
+    "wordCount": 40,
+    "sample": [
+     "玉に瑕",
+     "為せば成る",
+     "糠に釘"
+    ]
+   },
+   {
+    "id": "japanese-kotowaza-2",
+    "name": "日本語：ことわざ（その2）",
+    "levels": [
+     "その2"
+    ],
+    "records": [],
+    "createdAt": "2026-11-28T00:00:00.000Z",
+    "packId": "pack-japanese-kotowaza-1",
+    "wordCount": 40,
+    "sample": [
+     "海老で鯛を釣る",
+     "果報は寝て待て",
+     "苦あれば楽あり"
+    ]
+   },
+   {
+    "id": "japanese-kotowaza-3",
+    "name": "日本語：ことわざ（その3）",
+    "levels": [
+     "その3"
+    ],
+    "records": [],
+    "createdAt": "2026-11-28T00:00:00.000Z",
+    "packId": "pack-japanese-kotowaza-1",
+    "wordCount": 40,
+    "sample": [
+     "雨垂れ石を穿つ",
+     "雨降って地固まる",
+     "医者の不養生"
+    ]
+   },
+   {
+    "id": "japanese-kotowaza-4",
+    "name": "日本語：ことわざ（その4）",
+    "levels": [
+     "その4"
+    ],
+    "records": [],
+    "createdAt": "2026-11-28T00:00:00.000Z",
+    "packId": "pack-japanese-kotowaza-1",
+    "wordCount": 40,
+    "sample": [
+     "終わり良ければ全て良し",
+     "勝って兜の緒を締めよ",
+     "金は天下の回り物"
+    ]
+   },
+   {
+    "id": "japanese-kotowaza-5",
+    "name": "日本語：ことわざ（その5）",
+    "levels": [
+     "その5"
+    ],
+    "records": [],
+    "createdAt": "2026-11-28T00:00:00.000Z",
+    "packId": "pack-japanese-kotowaza-1",
+    "wordCount": 40,
+    "sample": [
+     "捕らぬ狸の皮算用",
+     "能ある鷹は爪を隠す",
+     "三つ子の魂百まで"
+    ]
+   }
+  ]
+ },
+ {
+  "catalogId": "pack-japanese-kanyouku-1",
+  "version": 1,
+  "pack": {
+   "id": "pack-japanese-kanyouku-1",
+   "name": "日本語：慣用句",
+   "category": "語学",
+   "tags": [
+    "日本語"
+   ],
+   "createdAt": "2026-11-28T00:00:00.000Z",
+   "origin": {
+    "catalogId": "pack-japanese-kanyouku-1",
+    "version": 1
+   }
+  },
+  "lists": [
+   {
+    "id": "japanese-kanyouku-1",
+    "name": "日本語：慣用句（その1）",
+    "levels": [
+     "その1"
+    ],
+    "records": [],
+    "createdAt": "2026-11-28T00:00:00.000Z",
+    "packId": "pack-japanese-kanyouku-1",
+    "wordCount": 40,
+    "sample": [
+     "気が利く",
+     "図に乗る",
+     "手が込む"
+    ]
+   },
+   {
+    "id": "japanese-kanyouku-2",
+    "name": "日本語：慣用句（その2）",
+    "levels": [
+     "その2"
+    ],
+    "records": [],
+    "createdAt": "2026-11-28T00:00:00.000Z",
+    "packId": "pack-japanese-kanyouku-1",
+    "wordCount": 40,
+    "sample": [
+     "鼻につく",
+     "鼻を折る",
+     "腹が立つ"
+    ]
+   },
+   {
+    "id": "japanese-kanyouku-3",
+    "name": "日本語：慣用句（その3）",
+    "levels": [
+     "その3"
+    ],
+    "records": [],
+    "createdAt": "2026-11-28T00:00:00.000Z",
+    "packId": "pack-japanese-kanyouku-1",
+    "wordCount": 40,
+    "sample": [
+     "けりをつける",
+     "心を打つ",
+     "腰が低い"
+    ]
+   },
+   {
+    "id": "japanese-kanyouku-4",
+    "name": "日本語：慣用句（その4）",
+    "levels": [
+     "その4"
+    ],
+    "records": [],
+    "createdAt": "2026-11-28T00:00:00.000Z",
+    "packId": "pack-japanese-kanyouku-1",
+    "wordCount": 40,
+    "sample": [
+     "脇が甘い",
+     "揚げ足を取る",
+     "足元を見る"
+    ]
+   },
+   {
+    "id": "japanese-kanyouku-5",
+    "name": "日本語：慣用句（その5）",
+    "levels": [
+     "その5"
+    ],
+    "records": [],
+    "createdAt": "2026-11-28T00:00:00.000Z",
+    "packId": "pack-japanese-kanyouku-1",
+    "wordCount": 40,
+    "sample": [
+     "らちが明かない",
+     "我を忘れる",
+     "足が棒になる"
+    ]
+   }
+  ]
+ },
+ {
+  "catalogId": "pack-japanese-sentences-beginner",
+  "version": 1,
+  "pack": {
+   "id": "pack-japanese-sentences-beginner",
+   "name": "日本語：日常の短い文",
+   "category": "語学",
+   "tags": [
+    "日本語"
+   ],
+   "createdAt": "2026-11-28T00:00:00.000Z",
+   "origin": {
+    "catalogId": "pack-japanese-sentences-beginner",
+    "version": 1
+   }
+  },
+  "lists": [
+   {
+    "id": "japanese-sentences-beginner",
+    "name": "日本語：日常の短い文（初級）",
+    "levels": [
+     "初級"
+    ],
+    "records": [],
+    "createdAt": "2026-11-28T00:00:00.000Z",
+    "packId": "pack-japanese-sentences-beginner",
+    "wordCount": 40,
+    "sample": [
+     "またね。",
+     "おはよう。",
+     "ただいま。"
+    ]
+   },
+   {
+    "id": "japanese-sentences-intermediate",
+    "name": "日本語：日常の短い文（中級）",
+    "levels": [
+     "中級"
+    ],
+    "records": [],
+    "createdAt": "2026-11-28T00:00:00.000Z",
+    "packId": "pack-japanese-sentences-beginner",
+    "wordCount": 40,
+    "sample": [
+     "楽しかったです。",
+     "どういたしまして。",
+     "また会いましょう。"
+    ]
+   },
+   {
+    "id": "japanese-sentences-advanced",
+    "name": "日本語：日常の短い文（上級）",
+    "levels": [
+     "上級"
+    ],
+    "records": [],
+    "createdAt": "2026-11-28T00:00:00.000Z",
+    "packId": "pack-japanese-sentences-beginner",
+    "wordCount": 40,
+    "sample": [
+     "ちょっと待ってください。",
+     "どうぞお入りください。",
+     "何時に会いましょうか？"
+    ]
+   }
+  ]
  }
 ]
