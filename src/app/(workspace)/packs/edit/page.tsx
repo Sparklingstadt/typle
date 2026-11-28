@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button"
 import UnfollowDialog from "@/components/WordLists/UnfollowDialog"
 import PackEditor from "@/components/PackEditor"
 import WordListEditorPage from "@/components/WordListEditorPage/WordListEditorPage"
+import EditorLoading from "@/components/WordListEditorPage/EditorLoading"
 import { useSaveNotification } from "@/components/SaveNotification"
 import { useWordLists } from "@/hooks/useWordLists"
 import { isFollowed } from "@/lib/followedPacks"
@@ -19,9 +20,8 @@ import { reorderPackLists, updatePack } from "@/lib/packEditing"
 import { editPackPath } from "@/lib/routes"
 
 export default function EditPack() {
-  const common = useTranslations("common")
   return <WordListEditorPage>
-    <Suspense fallback={<p>{common("loading")}</p>}><Editor /></Suspense>
+    <Suspense fallback={<EditorLoading />}><Editor /></Suspense>
   </WordListEditorPage>
 }
 
@@ -31,12 +31,11 @@ function Editor() {
   const notify = useSaveNotification()
   const t = useTranslations("wordLists")
   const errors = useTranslations("errors")
-  const common = useTranslations("common")
   const { ready, packs, lists, error, errorKey, updateLibrary, saving, storage } = useWordLists()
   const [unfollowing, setUnfollowing] = useState(false)
   const id = params.get("pack")
   const pack = packs.find(item => item.id === id)
-  if (!ready) return <p>{common("loading")}</p>
+  if (!ready) return <EditorLoading />
   const back = id ? editPackPath(id) : "/edit"
   if (!pack) return <Notice link={{ href: "/edit", label: t("page.title") }}>{errors("packDeleted")}</Notice>
   // A followed pack has no form: it can be duplicated into a pack of one's own or unfollowed.

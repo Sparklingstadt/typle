@@ -4,6 +4,7 @@ import { useRouter, useSearchParams } from "next/navigation"
 import { useTranslations } from "next-intl"
 import WordListEditor from "@/components/WordListEditor"
 import WordListEditorPage from "@/components/WordListEditorPage/WordListEditorPage"
+import EditorLoading from "@/components/WordListEditorPage/EditorLoading"
 import { useSaveNotification } from "@/components/SaveNotification"
 import { useWordLists } from "@/hooks/useWordLists"
 import { ownPacks } from "@/lib/followedPacks"
@@ -11,9 +12,8 @@ import { saveListInPack } from "@/lib/packEditing"
 import { editPackPath } from "@/lib/routes"
 
 export default function Create() {
-  const common = useTranslations('common')
   return <WordListEditorPage>
-    <Suspense fallback={<p>{common('loading')}</p>}><Editor /></Suspense>
+    <Suspense fallback={<EditorLoading />}><Editor /></Suspense>
   </WordListEditorPage>
 }
 
@@ -24,9 +24,8 @@ function Editor() {
   const params = useSearchParams()
   const notify = useSaveNotification()
   const t = useTranslations('wordLists')
-  const common = useTranslations('common')
   const { ready, packs, error, errorKey, updateLibrary, storage } = useWordLists()
-  if (!ready) return <p>{common('loading')}</p>
+  if (!ready) return <EditorLoading />
   // A followed pack takes no new lists, so it is not offered and `?pack=` naming one starts a pack of its own.
   return <WordListEditor title={t('page.createTitle')} storage={storage} packs={ownPacks(packs)} packId={params.get('pack')} choosePack={false} error={error} errorKey={errorKey}
     onCancel={() => router.push('/edit')} onSave={async (list, packId) => {

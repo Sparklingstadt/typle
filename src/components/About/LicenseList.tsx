@@ -3,6 +3,7 @@ import { useEffect, useMemo, useState } from "react"
 import { useTranslations } from "next-intl"
 import { ExternalLink } from "lucide-react"
 import { SearchField } from "@/components/ui/search-field"
+import { Skeleton } from "@/components/ui/skeleton"
 
 type Entry = { name: string; version: string; license: string; url: string; hasText: boolean }
 
@@ -31,7 +32,13 @@ export default function LicenseList() {
   }, [entries, filter])
 
   if (failed) return <p role="alert" className="text-sm text-destructive">{t("failed")}</p>
-  if (!entries) return <p role="status" className="text-sm text-muted-foreground">{t("loading")}</p>
+  if (!entries) return <div role="status" className="space-y-3">
+    <span className="sr-only">{t("loading")}</span>
+    <div className="flex flex-wrap items-center justify-between gap-3"><Skeleton className="h-9 w-full sm:w-72" /><Skeleton className="h-4 w-24" /></div>
+    <div className="divide-y rounded-xl border bg-card">
+      {Array.from({ length: 8 }, (_, index) => <div key={index} className="flex items-center justify-between gap-4 px-4 py-3"><Skeleton className="h-4 w-48 max-w-[60%]" /><Skeleton className="h-4 w-16" /></div>)}
+    </div>
+  </div>
 
   return <div className="space-y-3">
     <div className="flex flex-wrap items-center justify-between gap-3">
