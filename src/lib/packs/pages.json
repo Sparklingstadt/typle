@@ -386,5 +386,20 @@
   "slug": "japanese-yojijukugo",
   "catalogId": "pack-japanese-yojijukugo-1",
   "description": "四字熟語200個を、読みをローマ字で打って覚えます。一期一会・以心伝心から情状酌量まで、読みの短い順に5つのリストに分け、それぞれ読みと意味が付いています。"
+ },
+ {
+  "slug": "japanese-kotowaza",
+  "catalogId": "pack-japanese-kotowaza-1",
+  "description": "ことわざ200個を、読みをローマ字で打って覚えます。猫に小判・石の上にも三年など、読みの短い順に5つのリストに分け、それぞれ読みと意味が付いています。"
+ },
+ {
+  "slug": "japanese-kanyouku",
+  "catalogId": "pack-japanese-kanyouku-1",
+  "description": "慣用句200個を、読みをローマ字で打って覚えます。骨が折れる・耳を傾けるなど、体や身近な物を使った表現を読みの短い順に5つのリストに分け、意味を付けています。"
+ },
+ {
+  "slug": "japanese-everyday-sentences",
+  "catalogId": "pack-japanese-sentences-beginner",
+  "description": "あいさつや買い物、道案内など、日常の短い文120個をローマ字で打つ練習です。おはよう。から長めの文まで、初級・中級・上級の3つのリストで、句読点や ？ も打ちます。"
  }
 ]
