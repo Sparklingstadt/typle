@@ -247,3 +247,24 @@ test('the Eiken Pre-2 and Grade 2 packs each hold ten lists of 40 English words,
   const others = officialLibrary.lists.filter(list => /^english-(basic|intermediate)-words$/.test(list.id)).flatMap(list => list.words.map(word => word.input))
   assert.ok(others.length > 0 && others.every(input => !eiken.some(word => word.input === input)))
 })
+
+test('the Eiken Pre-2 and Grade 2 idiom packs each hold five lists of 40 English idioms, sharing none with each other', () => {
+  const { officialLibrary } = require('../src/lib/packs/index.ts')
+  const idioms = []
+  for (const [slug, label] of [['pre2', '英検準2級'], ['2', '英検2級']]) {
+    const pack = officialLibrary.packs.find(item => item.name === `英語：${label}レベル熟語`)
+    assert.ok(pack, label)
+    assert.equal(pack.category, '語学')
+    assert.deepEqual(pack.tags, ['英語'])
+    const lists = officialLibrary.lists.filter(list => list.packId === pack.id)
+    assert.deepEqual(lists.map(list => list.id), Array.from({ length: 5 }, (_, i) => `english-eiken-${slug}-idioms-${i + 1}`))
+    assert.deepEqual(lists.map(list => list.levels), Array.from({ length: 5 }, (_, i) => [`熟語${i + 1}`]))
+    assert.ok(lists.every(list => list.words.length === 40), label)
+    const words = lists.flatMap(list => list.words)
+    // Each idiom is lowercase words with single spaces, in alphabetical order, typed as shown with its Japanese meaning.
+    assert.deepEqual(words.map(word => word.input), words.map(word => word.input).sort(), label)
+    assert.ok(words.every(word => word.input_type === 'word' && /^[a-z]+( [a-z]+)+$/.test(word.input) && word.display === word.input && word.annotation.startsWith(`${word.input} / `)), label)
+    idioms.push(...words)
+  }
+  assert.equal(new Set(idioms.map(word => word.input)).size, 400)
+})

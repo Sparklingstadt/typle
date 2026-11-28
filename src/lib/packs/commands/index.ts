@@ -292,6 +292,16 @@ import list288 from './english-eiken-2-words-7.json'
 import list289 from './english-eiken-2-words-8.json'
 import list290 from './english-eiken-2-words-9.json'
 import list291 from './english-eiken-2-words-10.json'
+import list292 from './english-eiken-pre2-idioms-1.json'
+import list293 from './english-eiken-pre2-idioms-2.json'
+import list294 from './english-eiken-pre2-idioms-3.json'
+import list295 from './english-eiken-pre2-idioms-4.json'
+import list296 from './english-eiken-pre2-idioms-5.json'
+import list297 from './english-eiken-2-idioms-1.json'
+import list298 from './english-eiken-2-idioms-2.json'
+import list299 from './english-eiken-2-idioms-3.json'
+import list300 from './english-eiken-2-idioms-4.json'
+import list301 from './english-eiken-2-idioms-5.json'
 
 const commands: SavedWordList[] = [
   list0,
@@ -586,6 +596,16 @@ const commands: SavedWordList[] = [
   list289,
   list290,
   list291,
+  list292,
+  list293,
+  list294,
+  list295,
+  list296,
+  list297,
+  list298,
+  list299,
+  list300,
+  list301,
 ].map(list => ({
   ...list,
   words: list.words.map(word => {
