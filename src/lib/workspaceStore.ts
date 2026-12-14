@@ -2,6 +2,7 @@ import { AppError, type ErrorKey } from './appError'
 import type { RecordInput } from './records'
 import type { WorkspaceChange, WorkspaceDocument } from './workspaceDocument'
 
+/** A workspace is one account's whole saved data (lists, packs, devices, interests) with the revision a save must name. */
 export type WorkspaceState = WorkspaceDocument & { revision: number; accountId: string }
 export type WorkspaceWrite = WorkspaceChange & { revision: number; accountId: string }
 /** A practice run to add to a list: an operation of its own, which names no revision. */
