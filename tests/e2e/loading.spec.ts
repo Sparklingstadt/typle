@@ -15,6 +15,14 @@ async function holdNavigation(page: Page) {
   return release
 }
 
+/** Waits until a link's prefetch of `path` has arrived: the request for the page itself, after the one for its route tree. */
+function prefetched(page: Page, path: string) {
+  return page.waitForEvent('requestfinished', request => {
+    const headers = request.headers()
+    return new URL(request.url()).pathname === path && Boolean(headers['next-router-prefetch']) && !headers['next-router-segment-prefetch']
+  })
+}
+
 for (const { from, to } of [
   { from: '/guide', to: '/home' },
   { from: '/guide', to: '/play' },
@@ -24,11 +32,12 @@ for (const { from, to } of [
   test(`a link to ${to} shows the page's skeleton before the server answers`, async ({ page }) => {
     await skipWelcome(page)
     const release = await holdNavigation(page)
+    // The skeleton comes with the link's prefetch. On a slow machine it starts after the network has been idle for a while.
+    const prefetch = prefetched(page, to)
     await page.goto(from)
     const link = page.locator(`a[href="${to}"]:visible`).first()
     await link.scrollIntoViewIfNeeded()
-    // The skeleton comes with the link's prefetch.
-    await page.waitForLoadState('networkidle')
+    await prefetch
     await link.click()
     const loading = page.locator('#main-content').getByRole('status').filter({ hasText: '読み込み中' })
     await expect(loading).toBeVisible({ timeout: 3000 })
