@@ -47,3 +47,30 @@ for (const { from, to } of [
     await expect(page.locator('#main-content main')).toHaveCount(1)
   })
 }
+
+for (const path of ['/play', '/records', '/rankings', '/edit', '/words', '/create', '/packs/create', '/packs/edit', '/packs/catalog', '/devices', '/interests', '/welcome']) {
+  test(`${path} opened directly shows one skeleton until its data is there`, async ({ page }) => {
+    const errors: string[] = []
+    page.on('pageerror', error => errors.push(error.message))
+    page.on('console', message => { if (message.type() === 'error') errors.push(message.text()) })
+    let answer = () => {}
+    const answered = new Promise<void>(resolve => { answer = resolve })
+    // Who is signed in, and then that account's data: both are held back in turn.
+    await page.route('**/api/auth/get-session', async route => {
+      await answered
+      await route.fulfill({ json: { session: { id: 's' }, user: { id: 'github:123', name: 'Cloud' } } })
+    })
+    const workspace = page.waitForRequest('**/api/workspace')
+    await page.route('**/api/workspace', () => {})
+    await page.goto(path)
+    const main = page.locator('#main-content main')
+    await expect(main.getByRole('status')).toBeVisible()
+    // Without the comments React marks a Suspense boundary of the server's HTML with.
+    const markup = async () => (await main.innerHTML()).replace(/<!--.*?-->/g, '')
+    const before = await markup()
+    answer()
+    await workspace
+    await expect.poll(markup).toBe(before)
+    expect(errors).toEqual([])
+  })
+}
