@@ -79,9 +79,10 @@ Actions が止まってマージできなくなったら、Settings → Rules �
    ログインの関数（Better Auth）も本番のドメインで確かめます。匿名の`GET /api/auth/get-session`が200で本文が`null`であること、
    Originを付けた`POST /api/auth/sign-in/social`（`provider`が`github`）が`https://github.com/login/oauth/authorize`のURLを返し、
    その`redirect_uri`が`https://typle.sparklingstadt.com/api/auth/callback/github`であること、
+   Originを付けた`POST /api/auth/sign-in/email`が、登録のないアドレスに401を返すこと（404なら`RESEND_API_KEY`か`TYPLE_MAIL_FROM`がありません）、
    なくした Sparklingstadt ID の`/api/auth/callback/sid`が404であること、
    Auth.jsの`/api/auth/session`・`/api/auth/providers`・`/api/auth/csrf`が404であることです。
-   これにより、本番の関数で`BETTER_AUTH_SECRET`・`AUTH_URL`・`AUTH_GITHUB_ID`・`AUTH_GITHUB_SECRET`が揃って設定されていることまで確かめます。
+   これにより、本番の関数で`BETTER_AUTH_SECRET`・`AUTH_URL`・`AUTH_GITHUB_ID`・`AUTH_GITHUB_SECRET`・`RESEND_API_KEY`・`TYPLE_MAIL_FROM`が揃って設定されていることまで確かめます。
 10. マージした人は、main の CI の実行が deploy まで成功したことを Actions で確かめます。
 11. API の文書（`api-docs/`）は、v2.25.2 から CI では公開せず、必要なときに手で公開します。deploy が成功した後、
     Actions の「Docs deploy」を main で実行します（Run workflow。`docs-deploy.yml`、main 以外では何もしません）。

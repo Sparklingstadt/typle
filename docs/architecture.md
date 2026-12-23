@@ -26,18 +26,31 @@ v2.46.11 まではバックエンドの一部が Go（`server/`、Vercel の Go 
 
 ### ログインのしくみ（Better Auth）
 
-ログインは Better Auth で、`/api/auth/*` は `src/app/api/auth/[...all]/route.ts` が `src/server/betterAuth.ts` の `auth` に渡します。使わないパスは 404 です（許可リストは `src/server/authPaths.ts`。使うのは、ログインの開始 `POST /sign-in/social`・callback・`get-session`・`sign-out` と、開発用のログイン）。Auth.js の `/api/auth/session`・`/providers`・`/csrf` は 404 です。ログイン画面（`/signin`）には GitHub のボタンと、有効なときだけデモアカウントのボタンがあります。
+ログインは Better Auth で、`/api/auth/*` は `src/app/api/auth/[...all]/route.ts` が `src/server/betterAuth.ts` の `auth` に渡します。使わないパスは 404 です（許可リストは `src/server/authPaths.ts`。使うのは、ログインの開始 `POST /sign-in/social`・callback・`get-session`・`sign-out` と、有効なときだけメールアドレス・デモ・開発用のログイン）。Auth.js の `/api/auth/session`・`/providers`・`/csrf` は 404 です。ログイン画面（`/signin`）には、設定があるものだけ、メールアドレスとパスワードの欄・GitHub のボタン・デモアカウントのボタンを出します。
 
 - **セッション**：DB の表（`typle_auth_users`・`typle_auth_sessions`・`typle_auth_accounts`・`typle_auth_verifications`）に持ちます。ログインから30日で切れ、延長しません（`expiresIn` 30日、`disableSessionRefresh`）。Cookie は `HttpOnly`・`SameSite=Lax` で、名前は Better Auth の既定（`AUTH_URL` が HTTPS なら `__Secure-better-auth.session_token`、HTTP なら `better-auth.session_token`）です。シークレットは `BETTER_AUTH_SECRET`、ベース URL は `AUTH_URL` です。
 - **Cookie のキャッシュ**：Cookie にセッションを最大300秒（5分）キャッシュし、そのあいだは DB を読みません。そのため「すべての端末からログアウト」のあと、ほかの端末は最大5分、ログインしたままに見えます。この操作は `POST /api/account/signout-everywhere` で、そのユーザーのセッションをすべて消し、このブラウザーの Cookie も消します（Origin の確かめとログインの確かめは残っています）。
-- **ユーザーの ID**：Better Auth の `user.id` はアカウント ID（`github:<GitHub のユーザー番号>`・`sid:<sub>`・`password:<UUID>`・`ffpf:<sub>`、開発用は `github:0`）そのもので、ワークスペースと記録の `owner_id` です。メールアドレスは本物を持たず、`<アカウント ID>@users.invalid` を入れます（プロフィールから写しません）。メールによる自動のひも付けは使いません（`accountLinking` はオフ）。
+- **ユーザーの ID**：Better Auth の `user.id` はアカウント ID（`github:<GitHub のユーザー番号>`・`email:<UUID>`・`sid:<sub>`・`password:<UUID>`・`ffpf:<sub>`、開発用は `github:0`）そのもので、ワークスペースと記録の `owner_id` です。本物のメールアドレスを持つのは `email:` のユーザーだけで、ほかは `<アカウント ID>@users.invalid` を入れます（プロフィールから写しません）。メールによる自動のひも付けは使いません（`accountLinking` はオフ）。
 - **GitHub**（`AUTH_GITHUB_ID`・`AUTH_GITHUB_SECRET` が揃っているとき）：`POST /api/auth/sign-in/social`（`provider: "github"`）で始まり、callback は `/api/auth/callback/github` です。scope は付けません。
+- **メールアドレスとパスワード**（`RESEND_API_KEY`・`TYPLE_MAIL_FROM` が揃っているとき。v2.73.0 から）：下の節のとおりです。
 - **開発用**（`POST /api/auth/sign-in/local`）：`github:0`。[development.md](development.md) の「開発用ログインで起動」の条件を満たすときだけ有効で、本番では 404 です（`src/server/localLogin.ts`）。
 
 API（workspace など）は `auth.api.getSession` でログインを読みます（`src/server/account.ts` の `signedIn`）。`Authorization` ヘッダーは読みません。
 
 - 注意：`COOKIE_CACHE_SECONDS`（テスト用。Cookie のキャッシュを1〜300秒に短くする。300 を超える値や整数でない値は無視）は本番では設定しません。
 - Auth.js のときの表 `typle_session_revocations`（すべての端末からのログアウトの時刻）と `typle_sid_links`（Sparklingstadt ID のひも付け）は、v2.62.3 のマイグレーション `0044_drop_auth_js_tables` で消しました。ひも付けは `0043_import_auth_accounts` で `typle_auth_accounts` に取り込み済みです。
+
+#### メールアドレスとパスワード
+
+Better Auth の `emailAndPassword` と `emailVerification` を使い、足りない検査を `src/server/emailLogin.ts` のプラグインで足しています（設計は `docs/superpowers/specs/2026-12-23-email-password-login-design.md`）。
+
+- **経路**：`POST /sign-up/email`・`POST /sign-in/email`・`POST /send-verification-email`・`GET /verify-email`・`POST /request-password-reset`・`POST /reset-password` だけです。
+- **アドレス**：前後の空白を取り、小文字にそろえます。`.invalid` のアドレスは断ります（ほかのログインの仮のアドレスに、パスワードを付けさせないため）。
+- **登録**：確認前のアカウントがあるアドレスにもう一度登録すると、前のアカウントを消して作り直します。他人が先に登録しても、そのパスワードと前のリンクは使えなくなります。
+- **答え**：登録・再設定・送り直しの答えは、アドレスにアカウントがあってもなくても同じです。メールは答えのあとに送り、失敗はログだけに残します（アドレスもリンクも書きません）。
+- **回数の制限**：DB の `typle_auth_limits` で数えます（`src/server/limits.ts` の `LIMITS`）。ログインの失敗はアドレスごとに15分5回・IP ごとに15分30回、登録は IP ごとに1時間5回、メールは IP ごとに1時間10回・アドレスごとに1時間3通・全体で UTC の1日80通です。
+- **再設定**：トークンは `/reset-password#token=…` で渡します。`#` より後ろはサーバーに送られないので、ログとアクセス解析に残りません。
+- **メール**：`src/server/mail.ts` が Resend に送ります。文面は `src/messages/<言語>/mail.json` で、画面の言語（Cookie `NEXT_LOCALE`）に合わせます。
 
 #### Sparklingstadt ID でのログイン（廃止）
 
@@ -52,17 +65,16 @@ Sparklingstadt ID（OpenID Connect、provider id `sid`）でのログインは v
 
 ID とパスワードのログインは v2.59.0 でなくしました。登録・パスワードを忘れた・ID を忘れた・メールの確認とパスワードの再設定のリンク・設定の「アカウント」（メールの送り直しとパスワードの変更）の画面と、`/api/account/*` のうち `signout-everywhere` 以外の API、`password` のログイン、メール（Resend）の送信もなくしています。
 
-- `/signup`・`/forgot-password`・`/forgot-id`・`/reset-password`・`/verify-email` は 404、`/api/auth/callback/password` も 404 です。
+- `/forgot-id`・`/verify-email` は 404（`/signup`・`/forgot-password`・`/reset-password` は v2.73.0 からメールアドレスのログインの画面です）、`/api/auth/callback/password` も 404 です。
 - v2.58.0 までに ID とパスワードでログインしたセッション（アカウント ID が `password:` で始まる）は、ログインから30日で切れるまで使えます。
 - そのアカウントのデータ（`typle_users` などの DB の行）はそのまま残りますが、開く方法はありません（v2.71.4 までは Sparklingstadt ID をひも付けて使えました）。
-- 環境変数 `RESEND_API_KEY`・`TYPLE_MAIL_FROM` は読みません（Vercel から消してかまいません）。
-- 「Typleについて」の「メールアドレスの扱い」と、ホーム・トップページ・使い方の「GitHub または ID とパスワード」の説明は v2.60.1 で直しました。`npm run check:production` は、Better Auth のログインの開始（GitHub）と、Sparklingstadt ID の callback と Auth.js の経路が 404 であることを確かめます。
+- 「Typleについて」の「メールアドレスの扱い」と、ホーム・トップページ・使い方の「GitHub または ID とパスワード」の説明は v2.60.1 で直しました。`npm run check:production` は、Better Auth のログインの開始（GitHub）と、メールアドレスのログインが登録のないアドレスを断ることと、Sparklingstadt ID の callback と Auth.js の経路が 404 であることを確かめます。
 
 #### iPad・Mac のアプリ
 
 v2.55.0 から、iPad・Mac のアプリは Typle にログインできません。`/api/auth/token`・`/api/auth/signin?client=…&code_challenge=…`・アプリのトークンをなくしたためです。v2.54.0 までに発行したトークンは、`/api/workspace` などでもう通りません。
 
-画面は `src/lib/session.tsx` の `SessionProvider`・`useSession`・`signInWithGitHub`・`signInLocal`・`signOut`・`signOutEverywhere` で Better Auth のクライアント（`createAuthClient`）を通して `/api/auth/*` を呼びます。ログイン状態は `/api/auth/get-session` の 200 の答えだけで決め、確認が失敗したとき（通信の失敗、200 以外の答え、読めない本文）は前の状態のままにします。最初の確認だけは 1・2・4 秒後にやり直し、すべて失敗したら未ログインとして扱います。`/api/*` はどれも Next.js の Route Handler が答えます。サーバーの失敗は Vercel の関数のログに出します。エラーを外のサービスに送ることはしません（Sentry は v2.53.0 でやめました）。
+画面は `src/lib/session.tsx` の `SessionProvider`・`useSession`・`signInWithGitHub`・`signInWithEmail`・`signUpWithEmail`・`signInLocal`・`signOut`・`signOutEverywhere` で Better Auth のクライアント（`createAuthClient`）を通して `/api/auth/*` を呼びます。ログイン状態は `/api/auth/get-session` の 200 の答えだけで決め、確認が失敗したとき（通信の失敗、200 以外の答え、読めない本文）は前の状態のままにします。最初の確認だけは 1・2・4 秒後にやり直し、すべて失敗したら未ログインとして扱います。`/api/*` はどれも Next.js の Route Handler が答えます。サーバーの失敗は Vercel の関数のログに出します。エラーを外のサービスに送ることはしません（Sentry は v2.53.0 でやめました）。
 
 ## 保存とアクセス制御
 
