@@ -134,6 +134,63 @@ export async function signInWithGitHub(returnTo: string): Promise<void> {
   location.assign(data.url)
 }
 
+/** Asks an endpoint of the email login; its answer when it succeeded, else the status and Better Auth's error code. */
+async function askEmailLogin(path: string, body: Record<string, string>): Promise<{ status: number, code?: string }> {
+  const { error } = await authClient.$fetch<unknown, { code?: string }>(path, { method: 'POST', body })
+  return error ? { status: error.status, code: error.code } : { status: 200 }
+}
+
+/**
+ * Where the link of a confirmation mail leads, which then goes on to returnTo. Better Auth takes only letters, digits and
+ * a few signs in it, so the ones encodeURIComponent leaves are encoded too.
+ */
+const verifiedPath = (returnTo: string) =>
+  `/verified?returnTo=${encodeURIComponent(returnTo).replace(/[!'()*~]/g, sign => `%${sign.charCodeAt(0).toString(16).toUpperCase()}`)}`
+
+/** 'sent' for every address, whether it has an account or not; 'limited' after too many requests. Rejects otherwise. */
+async function askForMail(path: string, body: Record<string, string>): Promise<'sent' | 'limited'> {
+  const { status } = await askEmailLogin(path, body)
+  if (status === 200) return 'sent'
+  if (status === 429) return 'limited'
+  throw new Error(`${path} answered ${status}`)
+}
+
+/**
+ * Signs in with an address and a password, and goes to returnTo, a path of this site, with a full page load as the demo
+ * login does. 'refused' does not tell a wrong password from an unknown address or a pause after failures; 'unverified' is
+ * a right password whose address is still to be confirmed. Rejects when the request fails.
+ */
+export async function signInWithEmail(email: string, password: string, returnTo: string): Promise<'signedIn' | 'unverified' | 'refused' | 'limited'> {
+  const { status, code } = await askEmailLogin('/sign-in/email', { email, password })
+  if (status === 200) {
+    location.assign(returnTo)
+    return 'signedIn'
+  }
+  if (status === 403 && code === 'EMAIL_NOT_VERIFIED') return 'unverified'
+  if (status === 401) return 'refused'
+  if (status === 429) return 'limited'
+  throw new Error(`email sign-in answered ${status}`)
+}
+
+/** Signs up with an address and a password; the link mailed to it comes back to returnTo. Better Auth requires a name, which the server sets. */
+export const signUpWithEmail = (email: string, password: string, returnTo: string) =>
+  askForMail('/sign-up/email', { email, password, name: '', callbackURL: verifiedPath(returnTo) })
+
+/** Mails the link that confirms an address again. */
+export const resendVerification = (email: string, returnTo: string) =>
+  askForMail('/send-verification-email', { email, callbackURL: verifiedPath(returnTo) })
+
+/** Mails the link that sets a new password. */
+export const requestPasswordReset = (email: string) => askForMail('/request-password-reset', { email })
+
+/** Sets a new password with the token of a mailed link; 'badLink' when it has expired or was used. Rejects otherwise. */
+export async function resetPassword(token: string, password: string): Promise<'done' | 'badLink'> {
+  const { status, code } = await askEmailLogin('/reset-password', { token, newPassword: password })
+  if (status === 200) return 'done'
+  if (code === 'INVALID_TOKEN') return 'badLink'
+  throw new Error(`password reset answered ${status}`)
+}
+
 /**
  * Signs in with the development login (POST /api/auth/sign-in/local, only answered while it is on). Rejects when it is
  * refused or does not answer with a user.

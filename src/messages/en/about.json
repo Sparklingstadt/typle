@@ -44,6 +44,10 @@
       "p3": "Saving requires an internet connection"
     }
   },
+  "email": {
+    "title": "How email addresses are used",
+    "text": "If you sign up with an email address, it is used only to confirm your sign-up, to reset your password and to sign you in. The emails are sent through a service called Resend. When you sign in with GitHub, your GitHub email address is not saved."
+  },
   "analytics": {
     "title": "Analytics",
     "text": "To see which pages are viewed and how often, page views are counted with Vercel Web Analytics. Only the page address (without anything after ?), the referrer, the browser, the OS and the country are sent. No cookies are used, and your word lists and practice records are never sent."

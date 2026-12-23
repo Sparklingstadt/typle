@@ -62,6 +62,10 @@ export default async function About() {
         <p className="text-sm">{t.rich("storage.more", { link: chunks => <Link href="/guide#storage" className="underline underline-offset-3 hover:text-muted-foreground">{chunks}</Link> })}</p>
       </Section>
 
+      <Section id="email-heading" title={t("email.title")}>
+        <p className="max-w-2xl text-sm text-muted-foreground">{t("email.text")}</p>
+      </Section>
+
       <Section id="analytics-heading" title={t("analytics.title")}>
         <p className="max-w-2xl text-sm text-muted-foreground">{t("analytics.text")}</p>
       </Section>

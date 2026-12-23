@@ -47,6 +47,8 @@ export default function AccountBar() {
   const viaSid = session.user.id.startsWith('sid:')
   // An account with an ID and a password is named by its ID.
   const viaPassword = session.user.id.startsWith('password:')
+  // An account of the email login is named by what is before the @ of its address.
+  const viaEmail = session.user.id.startsWith('email:')
   // A name that is empty (an FFPF ID without one) is no name, so it falls back too.
   const name = session.user.name || t(viaSid ? 'sidUser' : viaFfpf ? 'ffpfUser' : 'githubUser')
   return <div className="relative">
@@ -61,7 +63,7 @@ export default function AccountBar() {
           <UserAvatar name={name} image={session.user.image} className="size-9" />
           <span className="grid min-w-0">
             <span className="truncate text-sm font-medium">{name}</span>
-            <span className="text-xs text-muted-foreground">{t(viaPassword ? 'signedInWithPassword' : viaSid ? 'signedInWithSid' : viaFfpf ? 'signedInWithFfpf' : 'signedInWithGitHub')}</span>
+            <span className="text-xs text-muted-foreground">{t(viaEmail ? 'signedInWithEmail' : viaPassword ? 'signedInWithPassword' : viaSid ? 'signedInWithSid' : viaFfpf ? 'signedInWithFfpf' : 'signedInWithGitHub')}</span>
           </span>
         </DropdownMenuLabel>
         <DropdownMenuSeparator className="-mx-1" />

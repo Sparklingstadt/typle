@@ -14,6 +14,7 @@
   "signedInWithFfpf": "已通过 FFPF ID 登录",
   "signedInWithSid": "已通过 Sparklingstadt ID 登录",
   "signedInWithPassword": "已使用 ID 登录",
+  "signedInWithEmail": "已使用电子邮件地址登录",
   "manageDevices": "管理设备",
   "signOut": "退出登录",
   "signOutFailed": "无法退出登录。请重试。",

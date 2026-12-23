@@ -5,6 +5,7 @@ import common from '@/messages/ja/common.json'
 import metadata from '@/messages/ja/metadata.json'
 import nav from '@/messages/ja/nav.json'
 import account from '@/messages/ja/account.json'
+import auth from '@/messages/ja/auth.json'
 import settings from '@/messages/ja/settings.json'
 import input from '@/messages/ja/input.json'
 import devices from '@/messages/ja/devices.json'
@@ -23,6 +24,6 @@ import dashboard from '@/messages/ja/dashboard.json'
 import globalError from '@/messages/ja/globalError.json'
 import notFound from '@/messages/ja/notFound.json'
 
-const messages = { errors, format, common, metadata, nav, account, settings, input, devices, interests, guide, about, landing, sharedResult, officialPack, home, practice, wordLists, records, rankings, dashboard, globalError, notFound }
+const messages = { errors, format, common, metadata, nav, account, auth, settings, input, devices, interests, guide, about, landing, sharedResult, officialPack, home, practice, wordLists, records, rankings, dashboard, globalError, notFound }
 // Only the type is used: the messages themselves are loaded per language in messages.ts.
 export type Messages = typeof messages

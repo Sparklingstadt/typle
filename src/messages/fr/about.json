@@ -44,6 +44,10 @@
       "p3": "L’enregistrement nécessite une connexion Internet"
     }
   },
+  "email": {
+    "title": "Utilisation des adresses e-mail",
+    "text": "Si vous vous inscrivez avec une adresse e-mail, elle sert uniquement à confirmer l’inscription, à réinitialiser votre mot de passe et à vous connecter. Les e-mails sont envoyés par un service appelé Resend. Si vous vous connectez avec GitHub, votre adresse e-mail GitHub n’est pas enregistrée."
+  },
   "analytics": {
     "title": "Statistiques de visite",
     "text": "Pour savoir quelles pages sont consultées et à quelle fréquence, les affichages de pages sont comptés avec Vercel Web Analytics. Seuls l’adresse de la page (sans ce qui suit ?), le site d’origine, le navigateur, le système d’exploitation et le pays sont envoyés. Aucun cookie n’est utilisé, et vos listes de mots et vos résultats d’entraînement ne sont jamais envoyés."

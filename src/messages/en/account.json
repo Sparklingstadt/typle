@@ -14,6 +14,7 @@
   "signedInWithFfpf": "Signed in with FFPF ID",
   "signedInWithSid": "Signed in with Sparklingstadt ID",
   "signedInWithPassword": "Signed in with an ID",
+  "signedInWithEmail": "Signed in with an email address",
   "manageDevices": "Manage devices",
   "signOut": "Sign out",
   "signOutFailed": "Could not sign out. Please try again.",
