@@ -1,8 +1,6 @@
 {
   "checking": "正在确认登录状态",
   "signIn": "登录",
-  "signInIntro": "可以使用 <b>Sparklingstadt ID</b> 或 <b>GitHub</b> 账号登录。Sparklingstadt ID 是可在各项 Sparklingstadt 服务中通用的账号。",
-  "signInWithSid": "使用 Sparklingstadt ID 登录",
   "signInWithGitHub": "使用 GitHub 登录",
   "signInDemo": "使用演示账户试用",
   "demoNote": "无需账户即可试用。演示账户由所有访客共用，您输入的内容其他人也能看到。每天 4:00（日本时间）恢复原状。",

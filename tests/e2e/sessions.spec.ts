@@ -25,9 +25,8 @@ test('signout everywhere ends the other browser\'s session', async ({ browser })
     const done = await here.request.post('/api/account/signout-everywhere', { headers: { Origin: origin } })
     expect(done.status()).toBe(204)
     expect(await sessionCount()).toBe(0)
-    // This browser's cookies are removed, and the sign-out leaves the cookie that makes the next Sparklingstadt ID login ask for the password.
+    // This browser's cookies are removed.
     expect((await here.cookies(origin)).find(cookie => cookie.name === cookieName)).toBeUndefined()
-    expect((await here.cookies(origin)).find(cookie => cookie.name === 'typle-sid-relogin')?.value).toBe('1')
 
     // The other browser still holds its cookie, but its session is gone.
     const gone = await elsewhere.request.get('/api/workspace')
@@ -125,4 +124,17 @@ test('a browser with the cookie cache keeps its access until the cache window pa
   expect((await context.request.post('/api/account/signout-everywhere', { headers: { Origin: origin } })).status()).toBe(401)
   await new Promise(resolve => setTimeout(resolve, Math.max(0, 3500 - (Date.now() - cached))))
   expect((await context.request.get('/api/workspace')).status()).toBe(401)
+})
+
+// The Sparklingstadt ID login was removed in v2.72.0; a session made with it before is used until it expires.
+test('a session of a Sparklingstadt ID account still works', async ({ page, context }) => {
+  accountId = `sid:e2e${Date.now().toString(36)}`
+  await signIn(context, accountId, '')
+  expect((await context.request.get('/api/workspace')).status()).toBe(200)
+  const menu = await context.request.get('/api/auth/get-session')
+  expect((await menu.json()).user.id).toBe(accountId)
+  await page.goto('/settings')
+  await page.getByRole('button', { name: 'アカウントメニュー' }).click()
+  await expect(page.getByRole('menu')).toContainText('Sparklingstadt IDユーザー')
+  await expect(page.getByRole('menu')).toContainText('Sparklingstadt IDでログイン中')
 })

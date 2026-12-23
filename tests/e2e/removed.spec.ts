@@ -8,8 +8,8 @@ import { skipWelcome } from './welcome'
 // other one is not found, in the form of the app's other 404s, such as the app's token of the login before Auth.js,
 // Auth.js's own paths, and the Better Auth endpoints the app does not use.
 test('an /api/auth path that the logins do not use is not found', async ({ page }) => {
-  for (const path of ['/api/auth/token', '/api/auth/signin/github', '/api/auth/callback/ffpf', '/api/auth/list-sessions',
-    '/api/auth/list-accounts', '/api/auth/ok', '/api/auth/error']) {
+  for (const path of ['/api/auth/token', '/api/auth/signin/github', '/api/auth/callback/ffpf', '/api/auth/callback/sid',
+    '/api/auth/list-sessions', '/api/auth/list-accounts', '/api/auth/ok', '/api/auth/error']) {
     const response = await page.request.get(path)
     expect(response.status(), path).toBe(404)
     expect(await response.json(), path).toEqual({ error: 'notFound' })

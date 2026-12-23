@@ -14,7 +14,7 @@ Next.js の App Router のアプリは1つで、`src` は Next.js でよく使�
 | `src/lib` | フック以外の処理。単語リスト・入力判定・記録・集計・ワークスペースのモデルと検証、保存先の型 `WorkspaceStore`（`workspaceStore.ts`、保存場所 `location` を含む）、ワークスペースの読み込み・保存 `createWorkspaceSession`（`workspaceSession.ts`。アカウントの切り替え後に届いた結果の破棄、保存の直列化、409での再読み込み、古いクラウド読み込みの無視）、単語ファイルの CSV の読み書き（`wordFormat.ts`。TSV の読み込みは v2.44.0 でやめました）、ログインの状態（`session.tsx`）など。保存先は `src/lib/storage` で、`cloud.ts`（Next.js の Route Handler が答える `/api/workspace` と `/api/workspace/records`）と `guest.ts`（LocalStorage）を `workspaceStore(accountId)` がアカウントに応じて選びます。`packs/` は公式パック（v0.85.0 から sparklingstadt アカウントの67リストのコピーで、`commands/` に1リスト1ファイルで保存しています。それまではサンプル、国名193か国、コマンドと構文の25種類を初級・中級・上級に分けた85リスト）とそのカタログです |
 | `src/i18n`・`src/messages` | 多言語化（next-intl）と各言語の文言 |
 | `src/proxy.ts` | ページごとに nonce を作り、スクリプトの CSP（`Content-Security-Policy-Report-Only`。方針は `src/lib/contentSecurityPolicy.ts`）を付けます（v2.51.0 から）。今は報告だけです。止める CSP（フレーム・`base` 要素・`object` 要素）は `next.config.mjs` がページ以外にだけ送り、ページのフレームへの埋め込みは `X-Frame-Options` で止めます（v2.51.1 から。Next.js は proxy が付けたヘッダーを描画するリクエストにも写し、`script-src` のない CSP があるとそちらを読んで nonce を付けないため）。違反はブラウザーのコンソールに出るだけで、どこにも送りません（v2.53.0 から） |
-| `src/server` | Next.js の Route Handler（`src/app/api/**/route.ts`）と、それが使う JSON の応答（`response.ts`）・DB の接続（`database.ts`。Prisma Client を `pg` の pool の上で使う）・失敗の報告（`report.ts`。Vercel の関数のログに出す）・ログインの設定（`settings.ts`）・書き込みの要求の確認（`request.ts`）・Better Auth のインスタンス（`betterAuth.ts`。許可するパスは `authPaths.ts`、開発用のログインは `localLogin.ts`、Sparklingstadt ID は `sidLogin.ts`、アカウント ID と仮のメールアドレスは `authUser.ts`）・ログインの確認とすべての端末からのログアウト（`account.ts`、API は `accountApi.ts`）・ワークスペースの読み込みと `revision` による保存と練習の記録の追加・削除（`workspace.ts`。記録は表 `typle_records` に分けて持つ（`records.ts`））。`/api` のすべてのパスです（v2.46.10 から。それまでは一部が Go のバックエンドでした）。`src/lib` を使えますが、画面（`src/app`・`src/components`）からは import しません |
+| `src/server` | Next.js の Route Handler（`src/app/api/**/route.ts`）と、それが使う JSON の応答（`response.ts`）・DB の接続（`database.ts`。Prisma Client を `pg` の pool の上で使う）・失敗の報告（`report.ts`。Vercel の関数のログに出す）・ログインの設定（`settings.ts`）・書き込みの要求の確認（`request.ts`）・Better Auth のインスタンス（`betterAuth.ts`。許可するパスは `authPaths.ts`、開発用のログインは `localLogin.ts`、アカウント ID と仮のメールアドレスは `authUser.ts`）・ログインの確認とすべての端末からのログアウト（`account.ts`、API は `accountApi.ts`）・ワークスペースの読み込みと `revision` による保存と練習の記録の追加・削除（`workspace.ts`。記録は表 `typle_records` に分けて持つ（`records.ts`））。`/api` のすべてのパスです（v2.46.10 から。それまでは一部が Go のバックエンドでした）。`src/lib` を使えますが、画面（`src/app`・`src/components`）からは import しません |
 
 v2.43.2 まであったプラグインの層（`src/plugins`）と、ファイル形式を差し替えるための拡張口（`WordFormat` と形式の一覧）は v2.43.3 でやめました。読み書きする単語ファイルは CSV だけで、保存先は guest と cloud の2つです。
 
@@ -26,31 +26,27 @@ v2.46.11 まではバックエンドの一部が Go（`server/`、Vercel の Go 
 
 ### ログインのしくみ（Better Auth）
 
-ログインは Better Auth で、`/api/auth/*` は `src/app/api/auth/[...all]/route.ts` が `src/server/betterAuth.ts` の `auth` に渡します。使わないパスは 404 です（許可リストは `src/server/authPaths.ts`。使うのは、ログインの開始 `POST /sign-in/social`・callback・`get-session`・`sign-out` と、開発用のログイン）。Auth.js の `/api/auth/session`・`/providers`・`/csrf` は 404 です。ログイン画面（`/signin`）には Sparklingstadt ID と GitHub のボタンだけがあります。
+ログインは Better Auth で、`/api/auth/*` は `src/app/api/auth/[...all]/route.ts` が `src/server/betterAuth.ts` の `auth` に渡します。使わないパスは 404 です（許可リストは `src/server/authPaths.ts`。使うのは、ログインの開始 `POST /sign-in/social`・callback・`get-session`・`sign-out` と、開発用のログイン）。Auth.js の `/api/auth/session`・`/providers`・`/csrf` は 404 です。ログイン画面（`/signin`）には GitHub のボタンと、有効なときだけデモアカウントのボタンがあります。
 
 - **セッション**：DB の表（`typle_auth_users`・`typle_auth_sessions`・`typle_auth_accounts`・`typle_auth_verifications`）に持ちます。ログインから30日で切れ、延長しません（`expiresIn` 30日、`disableSessionRefresh`）。Cookie は `HttpOnly`・`SameSite=Lax` で、名前は Better Auth の既定（`AUTH_URL` が HTTPS なら `__Secure-better-auth.session_token`、HTTP なら `better-auth.session_token`）です。シークレットは `BETTER_AUTH_SECRET`、ベース URL は `AUTH_URL` です。
 - **Cookie のキャッシュ**：Cookie にセッションを最大300秒（5分）キャッシュし、そのあいだは DB を読みません。そのため「すべての端末からログアウト」のあと、ほかの端末は最大5分、ログインしたままに見えます。この操作は `POST /api/account/signout-everywhere` で、そのユーザーのセッションをすべて消し、このブラウザーの Cookie も消します（Origin の確かめとログインの確かめは残っています）。
 - **ユーザーの ID**：Better Auth の `user.id` はアカウント ID（`github:<GitHub のユーザー番号>`・`sid:<sub>`・`password:<UUID>`・`ffpf:<sub>`、開発用は `github:0`）そのもので、ワークスペースと記録の `owner_id` です。メールアドレスは本物を持たず、`<アカウント ID>@users.invalid` を入れます（プロフィールから写しません）。メールによる自動のひも付けは使いません（`accountLinking` はオフ）。
 - **GitHub**（`AUTH_GITHUB_ID`・`AUTH_GITHUB_SECRET` が揃っているとき）：`POST /api/auth/sign-in/social`（`provider: "github"`）で始まり、callback は `/api/auth/callback/github` です。scope は付けません。
-- **Sparklingstadt ID**（OpenID Connect、provider id `sid`。`AUTH_SID_ISSUER`・`AUTH_SID_ID`・`AUTH_SID_SECRET` が揃っているとき）：`genericOAuth` で、`POST /api/auth/sign-in/social`（`provider: "sid"`）で始まり、callback は `/api/auth/callback/sid`（Auth.js のときと同じなので ID サーバーの登録は変わりません）です。ID トークンの `email_verified` が true でなければ断ります。ログアウト（「すべての端末からログアウト」も）のあとの次のログインでは、Cookie `typle-sid-relogin` を置いて `prompt=login` を付け、ID サーバーでもパスワードを聞きます（`src/server/sidLogin.ts`）。
 - **開発用**（`POST /api/auth/sign-in/local`）：`github:0`。[development.md](development.md) の「開発用ログインで起動」の条件を満たすときだけ有効で、本番では 404 です（`src/server/localLogin.ts`）。
 
 API（workspace など）は `auth.api.getSession` でログインを読みます（`src/server/account.ts` の `signedIn`）。`Authorization` ヘッダーは読みません。
 
-- 注意：`genericOAuth` は、**インスタンスの起動時**に ID サーバーの discovery（`<AUTH_SID_ISSUER>/.well-known/openid-configuration`）を読みます。失敗するとその間 `sid` のプロバイダーは外れ、Sparklingstadt ID でログインできなくなります。ID サーバーが止まっているときに起動（コールドスタート）したインスタンスは、再起動するまでこの状態です。`npm run check:production` が Sparklingstadt ID のログインの開始を確かめるので、デプロイ後に気づけます。
 - 注意：`COOKIE_CACHE_SECONDS`（テスト用。Cookie のキャッシュを1〜300秒に短くする。300 を超える値や整数でない値は無視）は本番では設定しません。
 - Auth.js のときの表 `typle_session_revocations`（すべての端末からのログアウトの時刻）と `typle_sid_links`（Sparklingstadt ID のひも付け）は、v2.62.3 のマイグレーション `0044_drop_auth_js_tables` で消しました。ひも付けは `0043_import_auth_accounts` で `typle_auth_accounts` に取り込み済みです。
 
-#### Sparklingstadt ID のひも付け
+#### Sparklingstadt ID でのログイン（廃止）
 
-今のアカウント（GitHub か、v2.58.0 までの ID・パスワード）のデータを Sparklingstadt ID で使うには、その ID の `sub` をアカウントにひも付けます。Better Auth では、1人のユーザー（`github:219588180`）の `typle_auth_accounts` に、GitHub の行（`provider_id = 'github'`）と Sparklingstadt ID の行（`provider_id = 'sid'`、`account_id` は `sub`）の2つがつく形です。画面はなく、手元から1回だけ行います（利用者が持ち主だけのため）。
+Sparklingstadt ID（OpenID Connect、provider id `sid`）でのログインは v2.72.0 でなくしました（足したのは v2.58.0）。ひも付けのコマンド `npm run sid:link` と、ログアウトのあとにパスワードを聞くための Cookie `typle-sid-relogin` もなくしています。
 
-1. ID サーバー（`sparklingstadt-id`）の `OIDC_CLIENTS` に typle-r を登録します（`pnpm run oidc:client typle-r`）。`redirectUris` は `https://typle.sparklingstadt.com/api/auth/callback/sid` と `https://typle-r-six.vercel.app/api/auth/callback/sid` です。出てきたシークレットを typle-r の `AUTH_SID_SECRET` に入れます。
-2. typle-r で Sparklingstadt ID でログインし、**何も保存せずに** `/api/auth/get-session` を開いて `user.id`（`sid:<sub>`）を写します。ログイン中のブラウザーでそのままログアウトします（キャッシュされたセッションが残っていると、3. の後に消えた `sid:<sub>` のユーザーでデータを保存してしまうことがあるため）。
-3. 本番の DB に向けて `DATABASE_URL=<本番の接続文字列> npm run sid:link -- sid:<sub> <アカウント ID>`（例 `github:219588180`）を実行します。`sub` は `sid:` なしでも受け付けます。
-4. ログアウトしてもう一度 Sparklingstadt ID でログインすると、ひも付けたアカウントで入ります。
-
-`sid:link` は次の場合に断ります（終了コード 1）：その ID かアカウントがもうひも付いている、ひも付け先が `github:`・`password:`・`ffpf:` のアカウントでない、ひも付け先が `typle_auth_users` にない、ひも付け先に保存したデータ（`typle_workspaces`・`typle_records`）がない（打ち間違いの防止）、`sid:<sub>` のアカウントにもう保存したデータがある（ひも付けると読めなくなるため）。2. でログインして何も保存していない `sid:<sub>` のユーザーは、ひも付けで消えます。ひも付けの解除は SQL（`DELETE FROM typle_auth_accounts WHERE provider_id = 'sid' AND account_id = '<sub>'`）で行います。
+- `/api/auth/callback/sid` は 404 で、`provider: "sid"` のログインは始まりません。環境変数 `AUTH_SID_ISSUER`・`AUTH_SID_ID`・`AUTH_SID_SECRET` は読みません。
+- v2.71.4 までに Sparklingstadt ID でログインしたセッションは、ログインから30日で切れるまで使えます。
+- GitHub のアカウントに Sparklingstadt ID をひも付けていたときは、GitHub でログインすれば同じデータを使えます。
+- `sid:<sub>` のアカウントと、`password:<UUID>` にひも付けて使っていたアカウントは、セッションが切れたあとデータを開く方法がありません。DB の行（`typle_auth_accounts` の `sid` の行も）はそのまま残ります。
 
 #### ID とパスワードのログイン（廃止）
 
@@ -58,15 +54,15 @@ ID とパスワードのログインは v2.59.0 でなくしました。登録�
 
 - `/signup`・`/forgot-password`・`/forgot-id`・`/reset-password`・`/verify-email` は 404、`/api/auth/callback/password` も 404 です。
 - v2.58.0 までに ID とパスワードでログインしたセッション（アカウント ID が `password:` で始まる）は、ログインから30日で切れるまで使えます。
-- そのアカウントのデータ（`typle_users` などの DB の行はそのまま残ります）は、上の「Sparklingstadt ID のひも付け」で `password:<UUID>` に Sparklingstadt ID をひも付ければ、そのまま使えます。
+- そのアカウントのデータ（`typle_users` などの DB の行）はそのまま残りますが、開く方法はありません（v2.71.4 までは Sparklingstadt ID をひも付けて使えました）。
 - 環境変数 `RESEND_API_KEY`・`TYPLE_MAIL_FROM` は読みません（Vercel から消してかまいません）。
-- 「Typleについて」の「メールアドレスの扱い」と、ホーム・トップページ・使い方の「GitHub または ID とパスワード」の説明は v2.60.1 で直しました。`npm run check:production` は、Better Auth のログインの開始（GitHub と Sparklingstadt ID）と、Auth.js の経路が 404 であることを確かめます。
+- 「Typleについて」の「メールアドレスの扱い」と、ホーム・トップページ・使い方の「GitHub または ID とパスワード」の説明は v2.60.1 で直しました。`npm run check:production` は、Better Auth のログインの開始（GitHub）と、Sparklingstadt ID の callback と Auth.js の経路が 404 であることを確かめます。
 
 #### iPad・Mac のアプリ
 
 v2.55.0 から、iPad・Mac のアプリは Typle にログインできません。`/api/auth/token`・`/api/auth/signin?client=…&code_challenge=…`・アプリのトークンをなくしたためです。v2.54.0 までに発行したトークンは、`/api/workspace` などでもう通りません。
 
-画面は `src/lib/session.tsx` の `SessionProvider`・`useSession`・`signInWithSid`・`signInWithGitHub`・`signInLocal`・`signOut`・`signOutEverywhere` で Better Auth のクライアント（`createAuthClient`）を通して `/api/auth/*` を呼びます。ログイン状態は `/api/auth/get-session` の 200 の答えだけで決め、確認が失敗したとき（通信の失敗、200 以外の答え、読めない本文）は前の状態のままにします。最初の確認だけは 1・2・4 秒後にやり直し、すべて失敗したら未ログインとして扱います。`/api/*` はどれも Next.js の Route Handler が答えます。サーバーの失敗は Vercel の関数のログに出します。エラーを外のサービスに送ることはしません（Sentry は v2.53.0 でやめました）。
+画面は `src/lib/session.tsx` の `SessionProvider`・`useSession`・`signInWithGitHub`・`signInLocal`・`signOut`・`signOutEverywhere` で Better Auth のクライアント（`createAuthClient`）を通して `/api/auth/*` を呼びます。ログイン状態は `/api/auth/get-session` の 200 の答えだけで決め、確認が失敗したとき（通信の失敗、200 以外の答え、読めない本文）は前の状態のままにします。最初の確認だけは 1・2・4 秒後にやり直し、すべて失敗したら未ログインとして扱います。`/api/*` はどれも Next.js の Route Handler が答えます。サーバーの失敗は Vercel の関数のログに出します。エラーを外のサービスに送ることはしません（Sentry は v2.53.0 でやめました）。
 
 ## 保存とアクセス制御
 

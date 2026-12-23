@@ -1,5 +1,4 @@
 - main:
   - heading "Sign in" [level=1]
-  - button "Sign in with Sparklingstadt ID"
   - button "Sign in with GitHub"
   - button "Try the demo account"

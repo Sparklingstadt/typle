@@ -18,10 +18,9 @@ const ALLOWED: ReadonlySet<string> = new Set([
   // The session the screens read, and signing out.
   'GET /get-session',
   'POST /sign-out',
-  // A GitHub or Sparklingstadt ID login starts here (provider github or sid) and comes back to its callback.
+  // A GitHub login starts here and comes back to its callback.
   'POST /sign-in/social',
   'GET /callback/github',
-  'GET /callback/sid',
 ])
 
 /** Whether method and pathname (the URL's, as received) are one /api/auth answers. */

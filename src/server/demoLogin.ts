@@ -5,7 +5,7 @@ import { accountEmail } from './authUser'
 import { DEMO_LOGIN_PATH } from './authPaths'
 
 // The shared demo account (POST /api/auth/sign-in/demo): anyone who looks at the app as a portfolio signs in as
-// demo:shared without a GitHub or Sparklingstadt ID account. It is answered only while DEMO_LOGIN is 1
+// demo:shared without a GitHub account. It is answered only while DEMO_LOGIN is 1
 // (readLoginSettings), and its data is put back to the sample every day (src/server/demoReset.ts).
 
 /** The shared demo account. */

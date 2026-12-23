@@ -37,14 +37,15 @@ async function matchAriaFile(locator: Locator, name: string) {
   writeFileSync(path.join(path.dirname(test.info().file), 'aria-snapshots.spec.ts-snapshots', name), tree + '\n')
 }
 
-test('the sign-in page has only the Sparklingstadt ID and GitHub buttons', async ({ page }) => {
+test('the sign-in page has only the GitHub and demo buttons', async ({ page }) => {
   await page.goto('/signin')
   await expect(page.getByRole('main')).toMatchAriaSnapshot(`
     - main:
       - heading "ログイン" [level=1]
-      - button "Sparklingstadt IDでログイン"
       - button "GitHubでログイン"
+      - button "デモアカウントで試す"
   `)
+  await expect(page.getByRole('main').getByRole('button')).toHaveCount(2)
   // No ID or password, and no links to sign up or to recover either.
   await expect(page.getByRole('textbox')).toHaveCount(0)
   await expect(page.getByRole('main').getByRole('link')).toHaveCount(0)

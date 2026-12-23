@@ -19,3 +19,13 @@ test('github login works without an email', async ({ page }) => {
   expect(url.searchParams.get('client_id')).toBe('e2e')
   expect(url.searchParams.get('state')).toBeTruthy()
 })
+
+test('a login may only come back to this site', async ({ page }) => {
+  const start = (data: Record<string, string>) =>
+    page.request.post('/api/auth/sign-in/social', { headers: { Origin: origin }, data: { provider: 'github', ...data } })
+  for (const callbackURL of ['https://evil.example/home', '//evil.example/home', 'http://127.0.0.1:3197/home']) {
+    expect((await start({ callbackURL })).status(), callbackURL).toBe(403)
+  }
+  expect((await start({ callbackURL: `${origin}/home` })).status()).toBe(200)
+  expect((await start({ callbackURL: '/home', errorCallbackURL: 'https://evil.example/' })).status()).toBe(403)
+})

@@ -121,24 +121,18 @@ export function useSession(): SessionState {
 }
 
 /**
- * Starts a login with provider and goes to where Better Auth sends the browser: the provider. The login comes back to
+ * Starts a login with GitHub and goes to where Better Auth sends the browser: GitHub. The login comes back to
  * returnTo, a path of this site; a failed one comes back to /signin?error=<code>. Rejects, staying on the page, when the
  * login cannot be started: the request fails, or Better Auth answers with an error or with no URL to go to.
  */
-async function signInWith(provider: 'sid' | 'github', returnTo: string): Promise<void> {
+export async function signInWithGitHub(returnTo: string): Promise<void> {
   // disableRedirect, so that a failed answer rejects here instead of the client following it.
   const { data, error } = await authClient.signIn.social({
-    provider, callbackURL: returnTo, errorCallbackURL: '/signin', disableRedirect: true,
+    provider: 'github', callbackURL: returnTo, errorCallbackURL: '/signin', disableRedirect: true,
   })
-  if (error || !data?.url) throw new Error(`${provider} sign-in could not start`)
+  if (error || !data?.url) throw new Error('github sign-in could not start')
   location.assign(data.url)
 }
-
-/** Goes to Sparklingstadt ID, and comes back to returnTo, a path of this site. Rejects, staying on the page, when the login cannot be started. */
-export const signInWithSid = (returnTo: string): Promise<void> => signInWith('sid', returnTo)
-
-/** Goes to GitHub, and comes back to returnTo, a path of this site. Rejects, staying on the page, when the login cannot be started. */
-export const signInWithGitHub = (returnTo: string): Promise<void> => signInWith('github', returnTo)
 
 /**
  * Signs in with the development login (POST /api/auth/sign-in/local, only answered while it is on). Rejects when it is

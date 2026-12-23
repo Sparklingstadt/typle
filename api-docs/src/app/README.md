@@ -44,7 +44,7 @@ Web版は v2.41.1 から、ワークスペース・記録を下の REST のパ�
 
 ## 認証
 
-アカウントは `github:<GitHubのユーザーID>`、`sid:<Sparklingstadt ID の sub>`（ほかのアカウントにひも付けた ID はそのアカウント）か `password:<UUID>`（v2.58.0 までの ID とパスワードのアカウント）です（v2.53.1 までに FFPF ID でログインしたセッションは、30日で切れるまで `ffpf:` のアカウントです）。ログインの流れは [ログイン](./auth.md) を見てください。
+アカウントは `github:<GitHubのユーザーID>`、`sid:<Sparklingstadt ID の sub>`（v2.71.4 までのログイン。30日で切れるまで使えます）か `password:<UUID>`（v2.58.0 までの ID とパスワードのアカウント）です（v2.53.1 までに FFPF ID でログインしたセッションは、30日で切れるまで `ffpf:` のアカウントです）。ログインの流れは [ログイン](./auth.md) を見てください。
 
 - リクエストはセッションの Cookie で判断します（v2.55.0 から `Authorization: Bearer` のアプリのトークンは読みません）。名前は HTTPS では `__Secure-` 付きで、`HttpOnly`・`SameSite=Lax`・`Path=/` です。セッションはログインから30日で切れ、使っても延びません。
 - データを読み書きするリクエストは、セッションが生きているか（`POST /api/account/signout-everywhere` で消されていないか）を確かめます。確かめは Cookie のキャッシュ（最大5分）を使うので、消されたあとも最大5分は通ることがあります。無効なら `401 loginRequired` です。確かめられなければ `503 databaseUnavailable` です。
