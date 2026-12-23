@@ -1,12 +1,15 @@
+import { after } from 'next/server'
 import { betterAuth } from 'better-auth'
 import { prismaAdapter } from 'better-auth/adapters/prisma'
 import { prisma } from './database'
 import { accountEmail, accountIdFromEmail, betterAuthSettings, githubUser } from './authUser'
 import { authPaths } from './authPaths'
 import { demoLogin } from './demoLogin'
+import { emailLogin, emailLoginOptions, newEmailUser } from './emailLogin'
 import { resetDemoWorkspace } from './demoReset'
 import { localLogin } from './localLogin'
 import { readLoginSettings } from './settings'
+import { emailLoginConfigured } from '../lib/emailLogin'
 import { githubConfigured } from '../lib/githubLogin'
 
 // `next build` imports every route module without the runtime environment, so it gets placeholders there (the database
@@ -37,11 +40,18 @@ const localLoginOn = () => readLoginSettings()?.localLogin === true
 /** Whether the shared demo account's login is on (DEMO_LOGIN=1), read on every request. */
 const demoLoginOn = () => readLoginSettings()?.demoLogin === true
 
+/** Keeps the server instance alive until work, which is already under way, is done, though the answer has been sent. */
+function background(work: Promise<void>): void {
+  // Outside a request of Next.js (the unit tests) there is nothing to keep alive.
+  try { after(() => work) } catch { /* work goes on by itself */ }
+}
+
 /**
- * Better Auth over the app's database, answering /api/auth (src/app/api/auth/[...all]/route.ts): GitHub, the demo account
- * and the development login, each only when configured, and nothing else over HTTP (src/server/authPaths.ts). The user ID
- * is the account ID the logins give (github:<n>, demo:shared, github:0 for the local login), which is the owner_id of the
- * account's data; the address is made up from it (accountEmail), never read from a profile.
+ * Better Auth over the app's database, answering /api/auth (src/app/api/auth/[...all]/route.ts): GitHub, an address and
+ * a password, the demo account and the development login, each only when configured, and nothing else over HTTP
+ * (src/server/authPaths.ts). The user ID is the account ID the logins give (github:<n>, email:<UUID>, demo:shared,
+ * github:0 for the local login), which is the owner_id of the account's data. Only the email login keeps a real address;
+ * for the others it is made up from the ID (accountEmail), never read from a profile.
  */
 export const auth = betterAuth({
   secret: settings?.secret,
@@ -60,7 +70,12 @@ export const auth = betterAuth({
   // checks no secret and the cookie cache answers most of them without the database, so its limit is only a high ceiling.
   // The demo login makes a session row on each request: 20 a minute per address is plenty for a person, and keeps a
   // script from filling the table.
-  rateLimit: { customRules: { '/sign-in/social': { window: 60, max: 100 }, '/sign-in/demo': { window: 60, max: 20 }, '/get-session': { window: 10, max: 1000 } } },
+  // The email login has limits of its own in the database (src/server/emailLogin.ts); here it only gets a ceiling that
+  // people behind one address do not reach.
+  rateLimit: { customRules: { '/sign-in/social': { window: 60, max: 100 }, '/sign-in/demo': { window: 60, max: 20 }, '/get-session': { window: 10, max: 1000 },
+    '/sign-in/email': { window: 60, max: 30 }, '/sign-up/email': { window: 60, max: 30 }, '/send-verification-email': { window: 60, max: 30 },
+    '/request-password-reset': { window: 60, max: 30 }, '/reset-password': { window: 60, max: 30 } } },
+  ...(emailLoginConfigured() ? emailLoginOptions({ db: prisma, origin, background }) : {}),
   socialProviders: githubConfigured() ? {
     github: {
       clientId: process.env.AUTH_GITHUB_ID ?? '',
@@ -77,10 +92,11 @@ export const auth = betterAuth({
   } : {},
   plugins: [
     // First, so that no other plugin answers a path it refuses.
-    authPaths(localLoginOn, demoLoginOn),
+    authPaths(localLoginOn, demoLoginOn, emailLoginConfigured),
     localLogin(localLoginOn),
     // The demo account gets its sample when it is first made, without waiting for the day's reset.
     demoLogin(demoLoginOn, () => resetDemoWorkspace(prisma())),
+    ...(emailLoginConfigured() ? [emailLogin(prisma)] : []),
   ],
   database: prismaAdapter(prisma(), { provider: 'postgresql' }),
   user: { modelName: 'authUser' },
@@ -104,7 +120,9 @@ export const auth = betterAuth({
       create: {
         // Better Auth's OAuth sign-up drops the provider's id and passes only its email, which the providers set to
         // accountEmail(<account ID>): the ID is taken back from it and becomes the user's id.
-        before: async user => {
+        before: async (user, context) => {
+          // Only the email login's sign-up brings a real address, already checked and lower-cased (src/server/emailLogin.ts).
+          if (context?.path === '/sign-up/email') return { data: { ...user, ...newEmailUser(user.email) } }
           const id = accountIdFromEmail(user.email)
           if (!id) throw new Error('A user needs an address made from its account ID (<id>@users.invalid)')
           return { data: { ...user, id, email: accountEmail(id), emailVerified: true } }
@@ -113,9 +131,10 @@ export const auth = betterAuth({
       update: {
         // A login copies the provider's name and picture onto the user (overrideUserInfoOnSignIn), and with them its
         // address. A user's address is made from its ID once, at its creation, and never
-        // changes; a blank name leaves the name as it is. (undefined is a field the update leaves alone.)
-        before: async user => ({
-          data: { ...user, email: undefined, emailVerified: undefined, ...(user.name?.trim() ? {} : { name: undefined }) },
+        // changes; a blank name leaves the name as it is. (undefined is a field the update leaves alone.) Only opening the
+        // link of a confirmation mail confirms an address.
+        before: async (user, context) => ({
+          data: { ...user, email: undefined, emailVerified: context?.path === '/verify-email' ? user.emailVerified : undefined, ...(user.name?.trim() ? {} : { name: undefined }) },
         }),
       },
     },

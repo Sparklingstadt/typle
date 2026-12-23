@@ -1,0 +1,150 @@
+import { randomUUID } from 'node:crypto'
+import { BASE_ERROR_CODES, type BetterAuthOptions, type BetterAuthPlugin } from 'better-auth'
+import { APIError, createAuthMiddleware, isAPIError } from 'better-auth/api'
+import { PASSWORD_MAX, PASSWORD_MIN, passwordProblem, realEmail } from '../lib/emailLogin'
+import type { Db } from './database'
+import { clearHits, clientIp, countHit, LIMITS, pruneLimits, undoHit, type Limit } from './limits'
+import { mailLocale, registeredMail, resetMail, sendMail, verifyMail, type Mail } from './mail'
+
+// The login with an email address and a password, on Better Auth's own (sign-up, confirmation, reset, scrypt). What is
+// added here: the form of the address, the limits (src/server/limits.ts), the replacement of an account nobody
+// confirmed, and mails that are sent after the answer. No answer tells whether an address has an account: signing up,
+// asking for a reset and asking for the link again answer the same either way.
+
+/** What the account ID of this login starts with (email:<UUID>), the owner_id of the account's data. */
+const ACCOUNT_PREFIX = 'email:'
+
+const SIGN_UP = '/sign-up/email'
+const SIGN_IN = '/sign-in/email'
+const RESET_REQUEST = '/request-password-reset'
+const RESEND = '/send-verification-email'
+
+const now = () => new Date()
+
+/** The fields of a new user of this login: a fresh account ID, and the name before the @; nothing the client sent. */
+export function newEmailUser(email: string) {
+  return { id: `${ACCOUNT_PREFIX}${randomUUID()}`, email, name: email.split('@')[0], image: null, emailVerified: false }
+}
+
+/**
+ * Sends mail without making the answer wait, so that neither its time nor a failure tells whether the address has an
+ * account; background keeps the server alive until it is done. Counts it in the day's cap of all mail first.
+ */
+function mailer(db: () => Db, background: (work: Promise<void>) => void) {
+  return (to: string, mail: Mail): Promise<void> => {
+    const deliver = async () => {
+      const cap = LIMITS.mailDaily(process.env.TYPLE_MAIL_CAP_SCOPE ?? '', now().toISOString().slice(0, 10))
+      if (!(await countHit(db(), cap)).counted) throw new Error('the mails of the day are used up')
+      await sendMail(to, mail)
+      await pruneLimits(db())
+    }
+    // Only the message: the errors of mail.ts and this one name neither the address nor the link.
+    background(deliver().catch(error => console.error('email login: a mail was not sent:', error instanceof Error ? error.message : 'unknown')))
+    return Promise.resolve()
+  }
+}
+
+/** Better Auth's options of this login. origin is the site's, for the links in the mails. */
+export function emailLoginOptions({ db, origin, background }: {
+  db: () => Db, origin: string, background: (work: Promise<void>) => void,
+}) {
+  const send = mailer(db, background)
+  return {
+    emailAndPassword: {
+      enabled: true,
+      requireEmailVerification: true,
+      minPasswordLength: PASSWORD_MIN,
+      maxPasswordLength: PASSWORD_MAX,
+      resetPasswordTokenExpiresIn: 30 * 60,
+      revokeSessionsOnPasswordReset: true,
+      // The token is in the fragment, which reaches neither the server's logs nor the analytics.
+      sendResetPassword: ({ user, token }, request) =>
+        send(user.email, resetMail(mailLocale(request), `${origin}/reset-password#token=${token}`)),
+      onExistingUserSignUp: ({ user }, request) => send(user.email, registeredMail(mailLocale(request), `${origin}/signin`)),
+      // The link reached the address, which confirms it, and its owner may sign in at once after failed attempts.
+      onPasswordReset: async ({ user }) => {
+        await db().authUser.update({ where: { id: user.id }, data: { emailVerified: true } })
+        await clearHits(db(), LIMITS.loginFailEmail(user.email).key)
+      },
+    },
+    emailVerification: {
+      expiresIn: 24 * 60 * 60,
+      autoSignInAfterVerification: true,
+      sendVerificationEmail: ({ user, url }, request) => send(user.email, verifyMail(mailLocale(request), url)),
+    },
+  } satisfies Pick<BetterAuthOptions, 'emailAndPassword' | 'emailVerification'>
+}
+
+/** A Better Auth plugin with the checks before and after its email endpoints. */
+export function emailLogin(db: () => Db) {
+  const tooMany = () => new APIError('TOO_MANY_REQUESTS', { message: 'Too many requests' })
+  const refused = () => APIError.from('UNAUTHORIZED', BASE_ERROR_CODES.INVALID_EMAIL_OR_PASSWORD)
+  const ipOf = (request: Request | undefined) => request ? clientIp(request) : 'unknown'
+
+  /** Counts a hit of the client and one of the address: which of the two refused it, or null when both allowed it. */
+  const reserve = async (client: Limit, address: Limit): Promise<'client' | 'address' | null> => {
+    if (!(await countHit(db(), client)).counted) return 'client'
+    if ((await countHit(db(), address)).counted) return null
+    // A blocked address does not use up the client's share.
+    await undoHit(db(), client.key)
+    return 'address'
+  }
+
+  return {
+    id: 'email-login',
+    hooks: {
+      before: [{
+        matcher: ctx => ctx.path !== undefined && [SIGN_UP, SIGN_IN, RESET_REQUEST, RESEND].includes(ctx.path),
+        handler: createAuthMiddleware(async ctx => {
+          const body = ctx.body as { email?: unknown, password?: unknown } | undefined
+          const email = typeof body?.email === 'string' ? realEmail(body.email) : null
+          if (!email) throw APIError.from('BAD_REQUEST', BASE_ERROR_CODES.INVALID_EMAIL)
+          const ip = ipOf(ctx.request)
+
+          if (ctx.path === SIGN_IN) {
+            // Counted before the password is checked, so that attempts sent together cannot pass the limit; a right
+            // password takes it back below.
+            if (await reserve(LIMITS.loginFailIp(ip), LIMITS.loginFailEmail(email))) throw refused()
+            return { context: { body: { ...body, email } } }
+          }
+
+          if (ctx.path === SIGN_UP) {
+            // A password Better Auth will refuse must not count, nor replace the account below.
+            if (typeof body?.password !== 'string' || passwordProblem(body.password)) {
+              throw APIError.from('BAD_REQUEST', BASE_ERROR_CODES.INVALID_PASSWORD)
+            }
+            if (!(await countHit(db(), LIMITS.signupIp(ip))).counted) throw tooMany()
+          }
+          const full = await reserve(LIMITS.mailIp(ip), LIMITS.mailTarget(email))
+          if (full === 'client') throw tooMany()
+          // The address has had its mails of the hour: nothing is done, and the answer does not say so.
+          if (full === 'address') return ctx.json({ status: true })
+          if (ctx.path === SIGN_UP) {
+            // An account whose address was never confirmed may be someone else's attempt: it goes with its password,
+            // and with it the link sent for it, which names its user ID.
+            await db().authUser.deleteMany({ where: { email, emailVerified: false, id: { startsWith: ACCOUNT_PREFIX } } })
+          }
+          return { context: { body: { ...body, email, name: '' } } }
+        }),
+      }],
+      after: [{
+        // One answer for a new address, one that has an account and one past its limit.
+        matcher: ctx => ctx.path === SIGN_UP || ctx.path === RESET_REQUEST,
+        handler: createAuthMiddleware(async ctx => {
+          if (!isAPIError(ctx.context.returned)) return ctx.json({ status: true })
+        }),
+      }, {
+        matcher: ctx => ctx.path === SIGN_IN,
+        handler: createAuthMiddleware(async ctx => {
+          const { returned } = ctx.context
+          // The password was right, though the address may still have to be confirmed.
+          if (isAPIError(returned) && returned.body?.code !== BASE_ERROR_CODES.EMAIL_NOT_VERIFIED.code) return
+          const email = realEmail(String((ctx.body as { email?: unknown }).email))
+          if (!email) return
+          await clearHits(db(), LIMITS.loginFailEmail(email).key)
+          await undoHit(db(), LIMITS.loginFailIp(ipOf(ctx.request)).key)
+        }),
+      }],
+    },
+  } satisfies BetterAuthPlugin
+}
