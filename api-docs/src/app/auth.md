@@ -11,9 +11,9 @@
 | `GET /api/auth/get-session` | セッション。ログインしていなければ `null`、していれば `{ "session": { … }, "user": { "id": "github:123", "name": "…", "image": "https://…", … } }` |
 | `POST /api/auth/sign-in/social` | ログインを始める。`Origin` が `AUTH_URL` のオリジンの JSON の POST で、本文は `{ "provider": "github", "callbackURL": "/home", "errorCallbackURL": "/signin" }`。答えは `{ "url": "<認可ページ>", "redirect": true }`（GitHub の認可ページ） |
 | `GET /api/auth/callback/github` | ログインから戻る先（Auth.js のときと同じ URL） |
-| `POST /api/auth/sign-up/email` | 登録。本文は `{ "name": "", "email": "…", "password": "…", "callbackURL": "/verified" }`（`name` は使いません）。答えは、アドレスにアカウントがあってもなくても `{ "status": true }`。確認のメールを送る |
-| `GET /api/auth/verify-email?token=…&callbackURL=…` | メールの確認リンク（24時間有効）。確認してログインし、`callbackURL` へ移る。使えないリンクは `?error=<コード>` を付ける |
-| `POST /api/auth/send-verification-email` | 確認のメールを送り直す。本文は `{ "email": "…", "callbackURL": "/verified" }` |
+| `POST /api/auth/sign-up/email` | 登録。本文は `{ "name": "", "email": "…", "password": "…", "callbackURL": "/home" }`（`callbackURL` は確認のあとに戻るページ。`name` は使いません）。答えは、アドレスにアカウントがあってもなくても `{ "status": true }`。確認のメールを送る |
+| `POST /api/auth/confirm-email` | 確認のリンク（`/verified#token=…`、24時間有効）のトークンでアドレスを確認し、ログインする。本文は `{ "token": "…", "password": "…" }`（`password` は省ける）。答えの `status` は、登録したブラウザーかパスワードが正しいとき `signedIn`、パスワードが要るとき `password`、確認済みのとき `confirmed`。違うパスワードは `401`、使えないトークンは `400`（`code` は `INVALID_TOKEN`） |
+| `POST /api/auth/send-verification-email` | 確認のメールを送り直す。本文は `{ "email": "…", "callbackURL": "/home" }` |
 | `POST /api/auth/sign-in/email` | ログイン。本文は `{ "email": "…", "password": "…" }`。違えば（失敗が続いて止めているときも）`401`、正しいが確認前なら `403`（`code` は `EMAIL_NOT_VERIFIED`） |
 | `POST /api/auth/request-password-reset` | 再設定のリンク（30分有効、1回だけ）をメールで送る。本文は `{ "email": "…" }`。答えはアカウントの有無によらず `{ "status": true }` |
 | `POST /api/auth/reset-password` | 新しいパスワードを設定し、すべてのセッションを消す。本文は `{ "token": "…", "newPassword": "…" }`。使えないトークンは `400`（`code` は `INVALID_TOKEN`） |

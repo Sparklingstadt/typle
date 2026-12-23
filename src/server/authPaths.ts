@@ -27,9 +27,10 @@ const ALLOWED: ReadonlySet<string> = new Set([
 const EMAIL_LOGIN: ReadonlySet<string> = new Set([
   'POST /sign-up/email',
   'POST /sign-in/email',
-  // The confirmation link, asked for again, and opened from the mail.
+  // The confirmation link, asked for again, and the app's own page it opens (Better Auth's GET /verify-email would
+  // confirm a password someone else chose, see confirmEmail).
   'POST /send-verification-email',
-  'GET /verify-email',
+  'POST /confirm-email',
   // The reset link leads to the app's own page, so Better Auth's redirect (GET /reset-password/<token>) is not used.
   'POST /request-password-reset',
   'POST /reset-password',

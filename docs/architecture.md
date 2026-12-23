@@ -44,12 +44,13 @@ API（workspace など）は `auth.api.getSession` でログインを読みま�
 
 Better Auth の `emailAndPassword` と `emailVerification` を使い、足りない検査を `src/server/emailLogin.ts` のプラグインで足しています（設計は `docs/superpowers/specs/2026-12-23-email-password-login-design.md`）。
 
-- **経路**：`POST /sign-up/email`・`POST /sign-in/email`・`POST /send-verification-email`・`GET /verify-email`・`POST /request-password-reset`・`POST /reset-password` だけです。
+- **経路**：`POST /sign-up/email`・`POST /sign-in/email`・`POST /send-verification-email`・`POST /confirm-email`・`POST /request-password-reset`・`POST /reset-password` だけです。
 - **アドレス**：前後の空白を取り、小文字にそろえます。`.invalid` のアドレスは断ります（ほかのログインの仮のアドレスに、パスワードを付けさせないため）。
-- **登録**：確認前のアカウントがあるアドレスにもう一度登録すると、前のアカウントを消して作り直します。他人が先に登録しても、そのパスワードと前のリンクは使えなくなります。
+- **登録**：確認前のアカウントがあるアドレスにもう一度登録すると、前のアカウントを消して作り直します。前のパスワードとリンクは使えなくなります。
+- **確認**：リンクは `/verified#token=…` を開き、ページが `POST /confirm-email`（`emailLogin.ts` の `confirmEmail`）を呼びます。リンクを開くだけでは、他人が決めたパスワードを有効にしかねないので、登録したブラウザー（署名した Cookie `better-auth.signup` に登録したユーザーの ID を持ちます）か、パスワードを入れた人だけを確認済みにして、ログインさせます。Better Auth の `GET /verify-email` は 404 です。
 - **答え**：登録・再設定・送り直しの答えは、アドレスにアカウントがあってもなくても同じです。メールは答えのあとに送り、失敗はログだけに残します（アドレスもリンクも書きません）。
 - **回数の制限**：DB の `typle_auth_limits` で数えます（`src/server/limits.ts` の `LIMITS`）。ログインの失敗はアドレスごとに15分5回・IP ごとに15分30回、登録は IP ごとに1時間5回、メールは IP ごとに1時間10回・アドレスごとに1時間3通・全体で UTC の1日80通です。
-- **再設定**：トークンは `/reset-password#token=…` で渡します。`#` より後ろはサーバーに送られないので、ログとアクセス解析に残りません。
+- **再設定**：トークンは `/reset-password#token=…` で渡します。確認のリンクと同じで、`#` より後ろはサーバーに送られないので、ログとアクセス解析に残りません。
 - **メール**：`src/server/mail.ts` が Resend に送ります。文面は `src/messages/<言語>/mail.json` で、画面の言語（Cookie `NEXT_LOCALE`）に合わせます。
 
 #### Sparklingstadt ID でのログイン（廃止）

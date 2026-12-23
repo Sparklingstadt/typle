@@ -16,7 +16,7 @@ v2.72.0 で Sparklingstadt ID のログインをなくしたので、GitHub の�
   1. [Resend](https://resend.com) で送信元のドメインを確かめ、API キーを作ります。
   2. Vercel の Production と Preview に `RESEND_API_KEY` と `TYPLE_MAIL_FROM`（例 `Typle <no-reply@sparklingstadt.com>`）を入れます。入れないとこのログインは出ず、公開のあとの本番の確認が失敗します。
   3. Mac で `npm run verify` を流し、ログイン画面のスクリーンショットを撮り直します。
-- 登録すると確認のメールを送り、リンクを開くとログインします。確認するまではログインできません。
+- 登録すると確認のメールを送り、リンクを開くとログインします。登録したのと別のブラウザーで開くと、登録したパスワードを聞きます。確認するまではログインできません。
 - GitHub のアカウントとは別のアカウントです。
 - 依存とマイグレーションは足していません。v2.59.0 から使っていなかった表 `typle_auth_limits` を、回数の制限にまた使います。
 

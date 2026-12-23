@@ -12,14 +12,13 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: t('title'), robots: { index: false, follow: true } }
 }
 
-// Where the link of a confirmation mail leads (GET /api/auth/verify-email redirects here, with ?error=<code> when the
-// link cannot be used).
+// Where the link of a confirmation mail leads (/verified?returnTo=…#token=…).
 export default async function Verified({ searchParams }: { searchParams: Promise<{ [key: string]: string | string[] | undefined }> }) {
   if (!emailLoginConfigured()) notFound()
   const t = await getTranslations('auth.verified')
-  const { returnTo, error } = await searchParams
+  const { returnTo } = await searchParams
   return <PageMain width="narrow">
     <header className="mb-6"><h1 className="text-2xl font-bold">{t('title')}</h1></header>
-    <ClientMessages namespaces={['auth']}><VerifiedMessage returnTo={returnPath(returnTo)} badLink={error !== undefined} /></ClientMessages>
+    <ClientMessages namespaces={['auth']}><VerifiedMessage returnTo={returnPath(returnTo)} /></ClientMessages>
   </PageMain>
 }

@@ -140,9 +140,6 @@ async function askEmailLogin(path: string, body: Record<string, string>): Promis
   return error ? { status: error.status, code: error.code } : { status: 200 }
 }
 
-/** Where the link of a confirmation mail leads, which then goes on to returnTo. */
-const verifiedPath = (returnTo: string) => `/verified?returnTo=${encodeURIComponent(returnTo)}`
-
 /** 'sent' for every address, whether it has an account or not; 'limited' after too many requests. Rejects otherwise. */
 async function askForMail(path: string, body: Record<string, string>): Promise<'sent' | 'limited'> {
   const { status } = await askEmailLogin(path, body)
@@ -170,11 +167,25 @@ export async function signInWithEmail(email: string, password: string, returnTo:
 
 /** Signs up with an address and a password; the link mailed to it comes back to returnTo. Better Auth requires a name, which the server sets. */
 export const signUpWithEmail = (email: string, password: string, returnTo: string) =>
-  askForMail('/sign-up/email', { email, password, name: '', callbackURL: verifiedPath(returnTo) })
+  askForMail('/sign-up/email', { email, password, name: '', callbackURL: returnTo })
 
 /** Mails the link that confirms an address again. */
 export const resendVerification = (email: string, returnTo: string) =>
-  askForMail('/send-verification-email', { email, callbackURL: verifiedPath(returnTo) })
+  askForMail('/send-verification-email', { email, callbackURL: returnTo })
+
+/**
+ * Confirms an address with the token of a mailed link: 'signedIn' in the browser that signed up, or with the account's
+ * password; 'password' when it is needed; 'confirmed' when the address was confirmed before; 'refused' for a wrong
+ * password or a pause after failures. Rejects when the request fails.
+ */
+export async function confirmEmail(token: string, password?: string): Promise<'signedIn' | 'password' | 'confirmed' | 'refused' | 'badLink'> {
+  const { data, error } = await authClient.$fetch<{ status: 'signedIn' | 'password' | 'confirmed' }, { code?: string }>(
+    '/confirm-email', { method: 'POST', body: { token, ...(password !== undefined && { password }) } })
+  if (data) return data.status
+  if (error.code === 'INVALID_TOKEN') return 'badLink'
+  if (error.status === 401) return 'refused'
+  throw new Error(`email confirmation answered ${error.status}`)
+}
 
 /** Mails the link that sets a new password. */
 export const requestPasswordReset = (email: string) => askForMail('/request-password-reset', { email })

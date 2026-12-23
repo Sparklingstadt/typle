@@ -1,14 +1,17 @@
 import { randomUUID } from 'node:crypto'
 import { BASE_ERROR_CODES, type BetterAuthOptions, type BetterAuthPlugin } from 'better-auth'
-import { APIError, createAuthMiddleware, isAPIError } from 'better-auth/api'
+import { APIError, createAuthEndpoint, createAuthMiddleware, formCsrfMiddleware, isAPIError } from 'better-auth/api'
+import { expireCookie, setSessionCookie } from 'better-auth/cookies'
+import { verifyJWT } from 'better-auth/crypto'
 import { PASSWORD_MAX, PASSWORD_MIN, passwordProblem, realEmail } from '../lib/emailLogin'
+import { returnPath } from '../lib/returnPath'
 import type { Db } from './database'
 import { clearHits, clientIp, countHit, LIMITS, pruneLimits, undoHit, type Limit } from './limits'
 import { mailLocale, registeredMail, resetMail, sendMail, verifyMail, type Mail } from './mail'
 
 // The login with an email address and a password, on Better Auth's own (sign-up, confirmation, reset, scrypt). What is
 // added here: the form of the address, the limits (src/server/limits.ts), the replacement of an account nobody
-// confirmed, and mails that are sent after the answer. No answer tells whether an address has an account: signing up,
+// confirmed, the confirmation itself (confirmEmail), and mails that are sent after the answer. No answer tells whether an address has an account: signing up,
 // asking for a reset and asking for the link again answer the same either way.
 
 /** What the account ID of this login starts with (email:<UUID>), the owner_id of the account's data. */
@@ -18,6 +21,9 @@ const SIGN_UP = '/sign-up/email'
 const SIGN_IN = '/sign-in/email'
 const RESET_REQUEST = '/request-password-reset'
 const RESEND = '/send-verification-email'
+const CONFIRM = '/confirm-email'
+
+const CONFIRM_SECONDS = 24 * 60 * 60
 
 const now = () => new Date()
 
@@ -68,14 +74,28 @@ export function emailLoginOptions({ db, origin, background }: {
       },
     },
     emailVerification: {
-      expiresIn: 24 * 60 * 60,
-      autoSignInAfterVerification: true,
-      sendVerificationEmail: ({ user, url }, request) => send(user.email, verifyMail(mailLocale(request), url)),
+      expiresIn: CONFIRM_SECONDS,
+      // To the app's own page, which asks confirmEmail below; Better Auth's GET /verify-email is not answered. Its url
+      // carries the page to come back to.
+      sendVerificationEmail: ({ user, url, token }, request) => {
+        const returnTo = returnPath(new URL(url).searchParams.get('callbackURL') ?? undefined)
+        return send(user.email, verifyMail(mailLocale(request), `${origin}/verified?returnTo=${encodeURIComponent(returnTo)}#token=${token}`))
+      },
     },
   } satisfies Pick<BetterAuthOptions, 'emailAndPassword' | 'emailVerification'>
 }
 
-/** A Better Auth plugin with the checks before and after its email endpoints. */
+type CookieContext = Parameters<typeof expireCookie>[0]
+/** The cookie that names the account this browser signed up, as long as its link is valid. */
+const signupCookie = (ctx: CookieContext) => ctx.context.createAuthCookie('signup', { maxAge: CONFIRM_SECONDS })
+
+/** Remembers the account in this browser; one that was not made gets an ID that leads to none, so that the answers look alike. */
+async function rememberSignup(ctx: CookieContext, userId: string = `${ACCOUNT_PREFIX}${randomUUID()}`) {
+  const cookie = signupCookie(ctx)
+  await ctx.setSignedCookie(cookie.name, userId, ctx.context.secret, cookie.attributes)
+}
+
+/** A Better Auth plugin with the checks before and after its email endpoints, and the endpoint that confirms an address. */
 export function emailLogin(db: () => Db) {
   const tooMany = () => new APIError('TOO_MANY_REQUESTS', { message: 'Too many requests' })
   const refused = () => APIError.from('UNAUTHORIZED', BASE_ERROR_CODES.INVALID_EMAIL_OR_PASSWORD)
@@ -92,6 +112,45 @@ export function emailLogin(db: () => Db) {
 
   return {
     id: 'email-login',
+    endpoints: {
+      /**
+       * Confirms an address with the token of a mailed link, and signs in. The link only shows who has the mailbox:
+       * someone else may have chosen the password of the account it names, and would share the account with its owner
+       * once it is confirmed. So the browser must be the one that signed this account up, or the password must come
+       * with the token; else the answer asks for it ('password'). Who does not know it sets a new one by a reset.
+       */
+      confirmEmail: createAuthEndpoint(CONFIRM, {
+        method: 'POST', use: [formCsrfMiddleware],
+      }, async ctx => {
+        const badLink = () => APIError.from('BAD_REQUEST', BASE_ERROR_CODES.INVALID_TOKEN)
+        const { token, password } = (ctx.body ?? {}) as { token?: unknown, password?: unknown }
+        if (typeof token !== 'string') throw badLink()
+        const claims = await verifyJWT<{ email?: unknown, userId?: unknown, updateTo?: unknown }>(token, ctx.context.secret)
+        if (typeof claims?.userId !== 'string' || typeof claims.email !== 'string' || claims.updateTo !== undefined) throw badLink()
+        const user = await ctx.context.internalAdapter.findUserById(claims.userId)
+        if (!user?.id.startsWith(ACCOUNT_PREFIX) || user.email !== claims.email) throw badLink()
+        if (user.emailVerified) return ctx.json({ status: 'confirmed' as const })
+
+        if (typeof password === 'string') {
+          const ip = ipOf(ctx.request)
+          if (await reserve(LIMITS.loginFailIp(ip), LIMITS.loginFailEmail(user.email))) throw refused()
+          const account = (await ctx.context.internalAdapter.findAccounts(user.id)).find(({ providerId }) => providerId === 'credential')
+          if (!account?.password || !await ctx.context.password.verify({ hash: account.password, password })) throw refused()
+          await clearHits(db(), LIMITS.loginFailEmail(user.email).key)
+          await undoHit(db(), LIMITS.loginFailIp(ip).key)
+        } else if (await ctx.getSignedCookie(signupCookie(ctx).name, ctx.context.secret) !== user.id) {
+          return ctx.json({ status: 'password' as const })
+        }
+
+        // Another sign-up may have replaced the account since it was read.
+        const { count } = await db().authUser.updateMany({ where: { id: user.id }, data: { emailVerified: true } })
+        if (count === 0) throw badLink()
+        const session = await ctx.context.internalAdapter.createSession(user.id)
+        await setSessionCookie(ctx, { session, user: { ...user, emailVerified: true } })
+        expireCookie(ctx, signupCookie(ctx))
+        return ctx.json({ status: 'signedIn' as const })
+      }),
+    },
     hooks: {
       before: [{
         matcher: ctx => ctx.path !== undefined && [SIGN_UP, SIGN_IN, RESET_REQUEST, RESEND].includes(ctx.path),
@@ -118,20 +177,34 @@ export function emailLogin(db: () => Db) {
           const full = await reserve(LIMITS.mailIp(ip), LIMITS.mailTarget(email))
           if (full === 'client') throw tooMany()
           // The address has had its mails of the hour: nothing is done, and the answer does not say so.
-          if (full === 'address') return ctx.json({ status: true })
+          if (full === 'address') {
+            if (ctx.path === SIGN_UP) await rememberSignup(ctx)
+            return ctx.json({ status: true })
+          }
           if (ctx.path === SIGN_UP) {
             // An account whose address was never confirmed may be someone else's attempt: it goes with its password,
             // and with it the link sent for it, which names its user ID.
             await db().authUser.deleteMany({ where: { email, emailVerified: false, id: { startsWith: ACCOUNT_PREFIX } } })
           }
-          return { context: { body: { ...body, email, name: '' } } }
+          const context = { body: { ...body, email, name: '' } }
+          if (ctx.path !== RESEND) return { context }
+          // Better Auth mails the link only to the address of the session, if there is one; a visitor signed in to
+          // another account (the shared demo) asks for that of a new one. So it sees no session.
+          return { context: { ...context, headers: new Headers({ cookie: '' }) } }
         }),
       }],
       after: [{
         // One answer for a new address, one that has an account and one past its limit.
         matcher: ctx => ctx.path === SIGN_UP || ctx.path === RESET_REQUEST,
         handler: createAuthMiddleware(async ctx => {
-          if (!isAPIError(ctx.context.returned)) return ctx.json({ status: true })
+          const { returned } = ctx.context
+          if (isAPIError(returned)) return
+          if (ctx.path === SIGN_UP) {
+            // For an address that has an account Better Auth answers a made-up user, whose ID is not of this form.
+            const id = (returned as { user?: { id?: unknown } } | undefined)?.user?.id
+            await rememberSignup(ctx, typeof id === 'string' && id.startsWith(ACCOUNT_PREFIX) ? id : undefined)
+          }
+          return ctx.json({ status: true })
         }),
       }, {
         matcher: ctx => ctx.path === SIGN_IN,

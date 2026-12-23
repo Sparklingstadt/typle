@@ -90,17 +90,29 @@ test('signing up, opening the link, and signing in again finds the same lists', 
   expect(lists.map(list => list.name)).toEqual(['自分のリスト'])
 })
 
-test('a confirmation link opened before by something else leads to the sign-in, and a broken one says so', async ({ page, request }) => {
+test('in another browser the link asks for the password; opened again it leads to the sign-in, and a broken one says so', async ({ page, browser }) => {
   await signUp(page)
   const [link] = await links(1)
-  // A mail scanner opens it first.
-  expect((await request.get(link)).status()).toBe(200)
+  // Such as a phone's, or that of a mail scanner, which gets no further than this page.
+  const other = await browser.newContext({ baseURL: origin, extraHTTPHeaders: headers })
+  const second = await other.newPage()
+  await second.goto(link)
+  await field(second, 'パスワード').fill(NEW_PASSWORD)
+  await second.getByRole('button', { name: '確認する', exact: true }).click()
+  await expect(second.getByRole('alert').filter({ hasText: 'パスワードが違うか' })).toBeVisible()
+  await field(second, 'パスワード').fill(PASSWORD)
+  await second.getByRole('button', { name: '確認する', exact: true }).click()
+  await expect(second.getByText('メールアドレスを確認し、ログインしました。')).toBeVisible()
+  await expect(accountMenu(second)).toBeVisible()
+  await other.close()
+
   await page.goto(link)
   await expect(page.getByText('メールアドレスは確認済みです。ログインしてください。')).toBeVisible()
   await page.getByRole('link', { name: 'ログイン画面へ', exact: true }).click()
   await expect(page).toHaveURL(/\/signin$/)
 
-  await page.goto(link.replace(/token=[^&]+/, 'token=broken'))
+  await page.goto('/home')
+  await page.goto(link.replace(/token=.+/, 'token=broken'))
   await expect(page.getByRole('alert').filter({ hasText: 'このリンクは使えません。' })).toBeVisible()
 })
 

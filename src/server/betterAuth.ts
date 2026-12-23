@@ -73,7 +73,7 @@ export const auth = betterAuth({
   // The email login has limits of its own in the database (src/server/emailLogin.ts); here it only gets a ceiling that
   // people behind one address do not reach.
   rateLimit: { customRules: { '/sign-in/social': { window: 60, max: 100 }, '/sign-in/demo': { window: 60, max: 20 }, '/get-session': { window: 10, max: 1000 },
-    '/sign-in/email': { window: 60, max: 30 }, '/sign-up/email': { window: 60, max: 30 }, '/send-verification-email': { window: 60, max: 30 },
+    '/sign-in/email': { window: 60, max: 30 }, '/sign-up/email': { window: 60, max: 30 }, '/send-verification-email': { window: 60, max: 30 }, '/confirm-email': { window: 60, max: 30 },
     '/request-password-reset': { window: 60, max: 30 }, '/reset-password': { window: 60, max: 30 } } },
   ...(emailLoginConfigured() ? emailLoginOptions({ db: prisma, origin, background }) : {}),
   socialProviders: githubConfigured() ? {
@@ -131,10 +131,10 @@ export const auth = betterAuth({
       update: {
         // A login copies the provider's name and picture onto the user (overrideUserInfoOnSignIn), and with them its
         // address. A user's address is made from its ID once, at its creation, and never
-        // changes; a blank name leaves the name as it is. (undefined is a field the update leaves alone.) Only opening the
-        // link of a confirmation mail confirms an address.
-        before: async (user, context) => ({
-          data: { ...user, email: undefined, emailVerified: context?.path === '/verify-email' ? user.emailVerified : undefined, ...(user.name?.trim() ? {} : { name: undefined }) },
+        // changes; a blank name leaves the name as it is. (undefined is a field the update leaves alone.) The email login
+        // confirms an address in the database itself (src/server/emailLogin.ts).
+        before: async user => ({
+          data: { ...user, email: undefined, emailVerified: undefined, ...(user.name?.trim() ? {} : { name: undefined }) },
         }),
       },
     },
