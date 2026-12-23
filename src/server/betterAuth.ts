@@ -1,6 +1,5 @@
 import { betterAuth } from 'better-auth'
 import { prismaAdapter } from 'better-auth/adapters/prisma'
-import { genericOAuth } from 'better-auth/plugins/generic-oauth'
 import { prisma } from './database'
 import { accountEmail, accountIdFromEmail, betterAuthSettings, githubUser } from './authUser'
 import { authPaths } from './authPaths'
@@ -8,9 +7,7 @@ import { demoLogin } from './demoLogin'
 import { resetDemoWorkspace } from './demoReset'
 import { localLogin } from './localLogin'
 import { readLoginSettings } from './settings'
-import { SID_PROVIDER_ID, sidAccountInfo, sidRelogin } from './sidLogin'
 import { githubConfigured } from '../lib/githubLogin'
-import { sidConfigured } from '../lib/sidLogin'
 
 // `next build` imports every route module without the runtime environment, so it gets placeholders there (the database
 // client connects only on its first query). Everywhere else the instance is built from the real environment: a missing
@@ -35,42 +32,16 @@ const MONTH_SECONDS = 30 * 24 * 60 * 60
 /** The provider's tokens of an account row, cleared before it is written. */
 const NO_TOKENS = { accessToken: null, refreshToken: null, idToken: null, accessTokenExpiresAt: null, refreshTokenExpiresAt: null }
 const origin = settings ? new URL(settings.baseURL).origin : ''
-const secure = origin.startsWith('https:')
 /** Whether the development login is on, read on every request as Auth.js's Credentials provider did. */
 const localLoginOn = () => readLoginSettings()?.localLogin === true
 /** Whether the shared demo account's login is on (DEMO_LOGIN=1), read on every request. */
 const demoLoginOn = () => readLoginSettings()?.demoLogin === true
 
 /**
- * Sparklingstadt ID, an OpenID Connect provider read from its discovery document: the authorization code with PKCE
- * (S256), state and nonce, the client authenticated with HTTP Basic, and an ID token that must check out against the
- * ID server's keys. Its user comes from that ID token's claims (sidAccountInfo), which refuses an unconfirmed address.
- * Signing out of the app does not sign out of the ID server (no RP-initiated logout); the relogin cookie asks it for
- * the password instead (src/server/sidLogin.ts).
- */
-const sidProvider = () => genericOAuth({
-  config: [{
-    providerId: SID_PROVIDER_ID,
-    name: 'Sparklingstadt ID',
-    discoveryUrl: `${(process.env.AUTH_SID_ISSUER ?? '').replace(/\/+$/, '')}/.well-known/openid-configuration`,
-    clientId: process.env.AUTH_SID_ID ?? '',
-    clientSecret: process.env.AUTH_SID_SECRET,
-    scopes: ['openid', 'email', 'profile'],
-    pkce: true,
-    requireIdTokenVerification: true,
-    authentication: 'basic',
-    disableProviderLogout: true,
-    // The name follows the ID at each login (the address does not: see databaseHooks).
-    overrideUserInfo: true,
-    getUserInfo: async tokens => sidAccountInfo(tokens),
-  }],
-})
-
-/**
- * Better Auth over the app's database, answering /api/auth (src/app/api/auth/[...all]/route.ts): GitHub, Sparklingstadt
- * ID and the development login, each only when configured, and nothing else over HTTP (src/server/authPaths.ts). The user
- * ID is the account ID the providers give (github:<n>, sid:<sub>, github:0 for the local login), which is the owner_id of
- * the account's data; the address is made up from it (accountEmail), never read from a profile.
+ * Better Auth over the app's database, answering /api/auth (src/app/api/auth/[...all]/route.ts): GitHub, the demo account
+ * and the development login, each only when configured, and nothing else over HTTP (src/server/authPaths.ts). The user ID
+ * is the account ID the logins give (github:<n>, demo:shared, github:0 for the local login), which is the owner_id of the
+ * account's data; the address is made up from it (accountEmail), never read from a profile.
  */
 export const auth = betterAuth({
   secret: settings?.secret,
@@ -80,9 +51,9 @@ export const auth = betterAuth({
   trustedOrigins: [origin],
   // A login that fails without an errorCallbackURL of its own comes back to the sign-in page with ?error=<code>.
   onAPIError: { errorURL: `${origin}/signin` },
-  // Better Auth limits /sign-in/* to 3 requests in 10 s for the password logins it guards. Starting a GitHub or
-  // Sparklingstadt ID login checks no secret (the provider does), so it is limited like the other paths instead, and a
-  // few clicks of the login button are not refused.
+  // Better Auth limits /sign-in/* to 3 requests in 10 s for the password logins it guards. Starting a GitHub
+  // login checks no secret (GitHub does), so it is limited like the other paths instead, and a few clicks of the login
+  // button are not refused.
   //
   // The screens read /get-session on every page load and focus, and the default of 100 per 10 s is kept per IP and path:
   // users behind one address (a school, a NAT) share it, and a 429 makes the screen fall back to signed out. The read
@@ -107,12 +78,9 @@ export const auth = betterAuth({
   plugins: [
     // First, so that no other plugin answers a path it refuses.
     authPaths(localLoginOn, demoLoginOn),
-    sidRelogin(secure),
     localLogin(localLoginOn),
     // The demo account gets its sample when it is first made, without waiting for the day's reset.
     demoLogin(demoLoginOn, () => resetDemoWorkspace(prisma())),
-    // Not while building: its discovery document is fetched when the instance starts.
-    ...(sidConfigured() && !building ? [sidProvider()] : []),
   ],
   database: prismaAdapter(prisma(), { provider: 'postgresql' }),
   user: { modelName: 'authUser' },
@@ -127,7 +95,7 @@ export const auth = betterAuth({
   },
   account: {
     modelName: 'authAccount',
-    // One account of typle-r is one login method; a second is linked by hand (npm run sid:link), never by Better Auth.
+    // One account of typle-r is one login method: Better Auth never links a second.
     accountLinking: { enabled: false },
   },
   verification: { modelName: 'authVerification' },
@@ -143,9 +111,8 @@ export const auth = betterAuth({
         },
       },
       update: {
-        // A login copies the provider's name and picture onto the user (overrideUserInfo), and with them its address,
-        // which is the one made from the login's own account ID: a Sparklingstadt ID linked to github:<n> would give
-        // that user the address of sid:<sub>. A user's address is made from its ID once, at its creation, and never
+        // A login copies the provider's name and picture onto the user (overrideUserInfoOnSignIn), and with them its
+        // address. A user's address is made from its ID once, at its creation, and never
         // changes; a blank name leaves the name as it is. (undefined is a field the update leaves alone.)
         before: async user => ({
           data: { ...user, email: undefined, emailVerified: undefined, ...(user.name?.trim() ? {} : { name: undefined }) },
@@ -153,8 +120,8 @@ export const auth = betterAuth({
       },
     },
     account: {
-      // The app uses no provider token after the login, and Sparklingstadt ID's ID token carries the real address and
-      // name: none of them is kept, so the account row holds only which login belongs to which user.
+      // The app uses no provider token after the login: none of them is kept, so the account row holds only which login
+      // belongs to which user.
       create: { before: async account => ({ data: { ...account, ...NO_TOKENS } }) },
       update: { before: async account => ({ data: { ...account, ...NO_TOKENS } }) },
     },

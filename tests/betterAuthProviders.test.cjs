@@ -2,15 +2,11 @@ require('./register.cjs')
 const { test } = require('node:test')
 const assert = require('node:assert/strict')
 const { githubUser } = require('../src/server/authUser.ts')
-const { sidUser, sidAccountInfo, SID_PROVIDER_ID } = require('../src/server/sidLogin.ts')
 const { authPathAllowed } = require('../src/server/authPaths.ts')
 const { LOCAL_USER } = require('../src/server/localLogin.ts')
 
-// What src/server/betterAuth.ts hands Better Auth: the user a GitHub or Sparklingstadt ID login makes (an account ID,
-// and an address made up from it, never the real one), and the paths under /api/auth that are answered over HTTP.
-
-const unbase64url = value => Buffer.from(value).toString('base64url')
-const idToken = claims => `${unbase64url(JSON.stringify({ alg: 'ES256' }))}.${unbase64url(JSON.stringify(claims))}.sig`
+// What src/server/betterAuth.ts hands Better Auth: the user a GitHub login makes (an account ID, and an address made
+// up from it, never the real one), and the paths under /api/auth that are answered over HTTP.
 
 test('a GitHub login is the account github:<id>, with an address made from it, named by its name or else its login', () => {
   assert.deepEqual(githubUser({ id: 219588180, login: 'x', name: ' ', avatar_url: 'a' }),
@@ -23,50 +19,22 @@ test('a GitHub login is the account github:<id>, with an address made from it, n
   assert.equal(githubUser({ ...profile, email: 'mona@example.com' }).email, 'github:42@users.invalid')
 })
 
-test('a Sparklingstadt ID login is the account sid:<sub>, named by its name, or by its address before @', () => {
-  const claims = { sub: 'cm3abc', email: 'ann@example.test', email_verified: true, name: ' Ann ' }
-  assert.deepEqual(sidUser(claims), { id: 'sid:cm3abc', name: 'Ann', image: '', email: 'sid:cm3abc@users.invalid', emailVerified: true })
-  for (const name of [null, undefined, '', '  ']) assert.equal(sidUser({ ...claims, name }).name, 'ann')
-  assert.equal(SID_PROVIDER_ID, 'sid')
-})
-
-test('a Sparklingstadt ID whose address is not confirmed, or whose sub is not of its form, is refused', () => {
-  assert.throws(() => sidUser({ sub: 'abc', email_verified: false }))
-  assert.throws(() => sidUser({ sub: 'ABC', email_verified: true }))
-  const claims = { sub: 'cm3abc', email: 'ann@example.test', email_verified: true, name: 'Ann' }
-  for (const changed of [{ email_verified: false }, { email_verified: undefined }, { email_verified: 'true' },
-    { sub: 'A!' }, { sub: '' }, { sub: 'a'.repeat(65) }, { sub: 42 }]) {
-    assert.throws(() => sidUser({ ...claims, ...changed }), JSON.stringify(changed))
-  }
-})
-
-test('the user info of a Sparklingstadt ID login comes from its ID token, and a refused ID gives none', () => {
-  const claims = { iss: 'https://id.example', sub: 'cm3abc', email: 'ann@example.test', email_verified: true, name: 'Ann' }
-  assert.deepEqual(sidAccountInfo({ idToken: idToken(claims) }),
-    { id: 'cm3abc', sub: 'cm3abc', name: 'Ann', email: 'sid:cm3abc@users.invalid', emailVerified: true })
-  assert.equal(sidAccountInfo({ idToken: idToken({ ...claims, email_verified: false }) }), null)
-  assert.equal(sidAccountInfo({ idToken: idToken({ ...claims, sub: 'ABC' }) }), null)
-  // Without an ID token (the provider's own check of it comes first), nothing is read from elsewhere.
-  assert.equal(sidAccountInfo({ accessToken: 'a' }), null)
-  assert.equal(sidAccountInfo({ idToken: 'not a token' }), null)
-})
-
 test('/api/auth answers only the paths the logins use; every other path and method is not found', () => {
   const off = { localLogin: false }
   for (const [method, path] of [['GET', '/api/auth/get-session'], ['POST', '/api/auth/sign-out'],
-    ['POST', '/api/auth/sign-in/social'], ['GET', '/api/auth/callback/github'], ['GET', '/api/auth/callback/sid']]) {
+    ['POST', '/api/auth/sign-in/social'], ['GET', '/api/auth/callback/github']]) {
     assert.equal(authPathAllowed(method, path, off), true, `${method} ${path}`)
   }
   for (const [method, path] of [['GET', '/api/auth/session'], ['GET', '/api/auth/csrf'], ['GET', '/api/auth/providers'],
     ['POST', '/api/auth/signout'], ['GET', '/api/auth/signin/github'], ['POST', '/api/auth/token'], ['GET', '/api/auth/token'],
     ['POST', '/api/auth/get-session'], ['GET', '/api/auth/sign-out'], ['GET', '/api/auth/sign-in/social'],
-    ['POST', '/api/auth/callback/github'], ['POST', '/api/auth/callback/sid'], ['GET', '/api/auth/callback/ffpf'],
+    ['POST', '/api/auth/callback/github'], ['GET', '/api/auth/callback/sid'], ['GET', '/api/auth/callback/ffpf'],
     ['POST', '/api/auth/sign-up/email'], ['POST', '/api/auth/sign-in/email'], ['GET', '/api/auth/list-sessions'],
     ['POST', '/api/auth/revoke-sessions'], ['POST', '/api/auth/update-user'], ['POST', '/api/auth/delete-user'],
     ['POST', '/api/auth/link-social'], ['GET', '/api/auth/list-accounts'], ['POST', '/api/auth/get-access-token'],
     ['GET', '/api/auth/error'], ['GET', '/api/auth/ok'], ['GET', '/api/auth/get-session/'], ['GET', '/api/auth/'],
     ['GET', '/api/auth'], ['HEAD', '/api/auth/get-session'], ['POST', '/api/auth/sign-in/local'],
-    ['GET', '/api/auth/callback/sid/x'], ['GET', '/api/auth/Get-Session'], ['GET', '/api/auth/get%2Dsession']]) {
+    ['GET', '/api/auth/callback/github/x'], ['GET', '/api/auth/Get-Session'], ['GET', '/api/auth/get%2Dsession']]) {
     assert.equal(authPathAllowed(method, path, off), false, `${method} ${path}`)
   }
 })
@@ -105,7 +73,7 @@ function runAuth(env, script, prelude = '') {
   `
   const childEnv = { ...process.env, DATABASE_URL: databaseUrl, BETTER_AUTH_SECRET: 'better-auth-test-secret-0123456789abcdef',
     AUTH_URL: 'http://127.0.0.1:3101', ...env }
-  for (const name of ['AUTH_SID_ISSUER', 'AUTH_GITHUB_ID', 'LOCAL_DEVELOPMENT_LOGIN', 'VERCEL', 'NEXT_PHASE']) {
+  for (const name of ['AUTH_GITHUB_ID', 'LOCAL_DEVELOPMENT_LOGIN', 'VERCEL', 'NEXT_PHASE']) {
     if (!(name in env)) delete childEnv[name]
   }
   const run = spawnSync(process.execPath, ['-e', source], { cwd: path.join(__dirname, '..'), env: childEnv, encoding: 'utf8' })
@@ -189,6 +157,32 @@ test('a GitHub login of an imported account fills in its name and picture, not i
   assert.equal(result.login.session.user.id, `github:${githubId}`)
   assert.deepEqual(result.user, { name: 'Owner', image: 'https://avatars.example/3', email: `github:${githubId}@users.invalid`, email_verified: true })
   assert.deepEqual(result.tokens, [noTokens])
+})
+
+// The Sparklingstadt ID login was removed in v2.72.0; the links made for it stay in the database.
+test('a GitHub account once linked to a Sparklingstadt ID still opens with GitHub', database, () => {
+  const githubId = 9e8 + Math.floor(Math.random() * 1e8)
+  const result = runAuth({ AUTH_GITHUB_ID: 'test', AUTH_GITHUB_SECRET: 'test' }, `
+    const id = 'github:${githubId}'
+    try {
+      await db().$executeRawUnsafe("INSERT INTO typle_auth_users (id, name, email, email_verified) VALUES ($1, 'Ann', $2, true)", id, id + '@users.invalid')
+      await db().$executeRawUnsafe("INSERT INTO typle_auth_accounts (id, account_id, provider_id, user_id) VALUES ($1, $2, 'github', $3), ($4, $5, 'sid', $3)",
+        'test-gh-${githubId}', '${githubId}', id, 'test-sid-${githubId}', 't${githubId}')
+      report(await githubLogin({ id: ${githubId}, login: 'owner', name: 'Owner', avatar_url: 'https://avatars.example/4' }))
+    } finally { await (await auth.$context).internalAdapter.deleteUser(id) }
+  `, githubStub)
+  assert.equal(result.location, '/home')
+  assert.equal(result.session.user.id, `github:${githubId}`)
+})
+
+test('a Sparklingstadt ID login does not start, even with its old settings', database, () => {
+  const result = runAuth({ AUTH_SID_ISSUER: 'http://127.0.0.1:1', AUTH_SID_ID: 'x', AUTH_SID_SECRET: 'x' }, `
+    const start = await auth.handler(new Request(origin + '/api/auth/sign-in/social', { method: 'POST',
+      headers: { 'Content-Type': 'application/json', Origin: origin }, body: JSON.stringify({ provider: 'sid', callbackURL: '/home' }) }))
+    report({ status: start.status, plugins: auth.options.plugins.map(plugin => plugin.id) })
+  `)
+  assert.equal(result.status, 404)
+  assert.deepEqual(result.plugins, ['auth-paths', 'local-login', 'demo-login'])
 })
 
 const localLoginScript = `

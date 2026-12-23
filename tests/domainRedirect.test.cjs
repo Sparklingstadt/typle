@@ -37,7 +37,7 @@ test('pages move to the custom domain for good', () => {
 
 test('the apps keep calling the API at the Vercel domain, and the login API answers there too', () => {
   for (const api of ['/api/workspace', '/api/workspace/records', '/api/health', '/api/account/signout-everywhere',
-    '/api/auth/get-session', '/api/auth/sign-in/social', '/api/auth/callback/github', '/api/auth/callback/sid',
+    '/api/auth/get-session', '/api/auth/sign-in/social', '/api/auth/callback/github',
     '/api/auth/sign-out']) {
     assert.equal(redirectOf(api), undefined, api)
   }

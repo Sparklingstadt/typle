@@ -43,7 +43,7 @@ export default function AccountBar() {
   }
   // A login with FFPF ID made before v2.54.0 still opens until it expires (the login itself was removed then).
   const viaFfpf = session.user.id.startsWith('ffpf:')
-  // A Sparklingstadt ID without a link; a linked one is the account it is linked to, and is shown as that.
+  // A login with Sparklingstadt ID made before v2.72.0, likewise.
   const viaSid = session.user.id.startsWith('sid:')
   // An account with an ID and a password is named by its ID.
   const viaPassword = session.user.id.startsWith('password:')

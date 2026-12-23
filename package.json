@@ -1,6 +1,6 @@
 {
   "name": "typle-r",
-  "version": "2.71.4",
+  "version": "2.72.0",
   "private": true,
   "scripts": {
     "dev": "next dev --hostname 127.0.0.1",
@@ -15,7 +15,6 @@
     "verify": "node scripts/verify.cjs",
     "check:production": "node scripts/check-production.cjs",
     "db:migrate": "node scripts/check-migrations.cjs && prisma migrate deploy",
-    "sid:link": "node scripts/sid-link.cjs",
     "packs:generate": "node scripts/generate-packs.cjs",
     "postinstall": "prisma generate && node scripts/copy-handwriting-runtime.cjs && node scripts/generate-licenses.cjs",
     "prebuild": "prisma generate && node scripts/copy-handwriting-runtime.cjs && node scripts/generate-licenses.cjs",

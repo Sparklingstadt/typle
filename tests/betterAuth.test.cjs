@@ -40,9 +40,9 @@ after(async () => {
 test('a first OAuth sign-in creates the user with the account ID as its id, a made-up address and a 30-day session', database, async () => {
   const { handleOAuthUserInfo } = require('better-auth/oauth2')
   const context = await auth.$context
-  const id = `sid:t${Date.now().toString(36)}`
+  const id = `github:${9e8 + Math.floor(Math.random() * 1e8)}`
   ids.push(id)
-  const account = { providerId: 'sid', accountId: id.slice(4), accessToken: 'a' }
+  const account = { providerId: 'github', accountId: id.slice('github:'.length), accessToken: 'a' }
   // What a provider returns: the made-up address, never a real one (the real address is not copied).
   const userInfo = { id: account.accountId, name: 'Test', email: `${id}@users.invalid`, emailVerified: false }
   const result = await handleOAuthUserInfo({ context, request: undefined }, { userInfo, account })
@@ -64,7 +64,7 @@ test('an OAuth sign-up with a real address is refused', database, async () => {
   const context = await auth.$context
   const result = await handleOAuthUserInfo({ context, request: undefined }, {
     userInfo: { id: 'real1', name: 'Real', email: 'real@example.com', emailVerified: true },
-    account: { providerId: 'sid', accountId: 'real1' },
+    account: { providerId: 'github', accountId: 'real1' },
   })
   assert.equal(result.data, null)
   assert.ok(result.error)

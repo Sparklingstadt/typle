@@ -7,8 +7,6 @@
 // can no longer sign in (the app tokens were removed in v2.55.0), so only its pages and /api/* are checked.
 const SITE = 'https://typle.sparklingstadt.com'
 const LEGACY = 'https://typle-r-six.vercel.app'
-// The Sparklingstadt ID server, where a Sparklingstadt ID login starts (AUTH_SID_ISSUER in the app's environment).
-const ID_ISSUER = process.env.AUTH_SID_ISSUER || 'https://id.sparklingstadt.com'
 
 const failures = []
 function check(ok, message, detail) {
@@ -32,11 +30,10 @@ async function request(url, init = {}) {
 
 /**
  * The Better Auth checks against site, as {ok, message, detail} results; send is a fetch that does not follow redirects
- * (replaceable, so that tests/checkProduction.test.cjs runs without a network). idIssuer is the Sparklingstadt ID
- * server's origin: its host is where starting a Sparklingstadt ID login must lead. A POST carries the site's origin as
- * its Origin header, which Better Auth checks.
+ * (replaceable, so that tests/checkProduction.test.cjs runs without a network). A POST carries the
+ * site's origin as its Origin header, which Better Auth checks.
  */
-async function authResults(site, send, idIssuer = ID_ISSUER) {
+async function authResults(site, send) {
   const results = []
   const add = (ok, message, detail) => results.push({ ok, message, detail })
   const origin = site
@@ -46,29 +43,28 @@ async function authResults(site, send, idIssuer = ID_ISSUER) {
   add(session.status === 200 && sessionBody.trim() === 'null',
     `anonymous GET ${origin}/api/auth/get-session answers 200 with null`, `HTTP ${session.status} ${sessionBody}`)
 
-  // Starting a login is a POST that answers the provider's authorize URL (status 200, {url}), which carries the
-  // production callback as its redirect_uri. A Sparklingstadt ID login that fails here is one whose discovery failed at
-  // startup (the provider is dropped), which the instance keeps until it restarts.
-  const start = async (provider, expectedHost, expectedPath, label) => {
-    const response = await send(`${origin}/api/auth/sign-in/social`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', Origin: origin },
-      body: JSON.stringify({ provider, callbackURL: '/' }),
-    })
-    const body = await response.text()
-    let target = null
-    try { target = new URL(JSON.parse(body).url) } catch { target = null }
-    add(response.status === 200 && target !== null && target.host === expectedHost && (expectedPath === null || target.pathname === expectedPath) &&
-      target.searchParams.get('redirect_uri') === `${origin}/api/auth/callback/${provider}`,
-    `POST ${origin}/api/auth/sign-in/social for ${label} answers ${expectedHost}${expectedPath ?? ''} with the production callback`,
-    `HTTP ${response.status} ${body}`)
-  }
-  await start('github', 'github.com', '/login/oauth/authorize', 'GitHub')
-  await start('sid', new URL(idIssuer).host, null, 'Sparklingstadt ID')
+  // Starting a login is a POST that answers GitHub's authorize URL (status 200, {url}), which carries the
+  // production callback as its redirect_uri.
+  const response = await send(`${origin}/api/auth/sign-in/social`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Origin: origin },
+    body: JSON.stringify({ provider: 'github', callbackURL: '/' }),
+  })
+  const body = await response.text()
+  let target = null
+  try { target = new URL(JSON.parse(body).url) } catch { target = null }
+  add(response.status === 200 && target !== null && target.host === 'github.com' && target.pathname === '/login/oauth/authorize' &&
+    target.searchParams.get('redirect_uri') === `${origin}/api/auth/callback/github`,
+  `POST ${origin}/api/auth/sign-in/social for GitHub answers github.com/login/oauth/authorize with the production callback`,
+  `HTTP ${response.status} ${body}`)
 
   // The development login is off in production.
   const local = await send(`${origin}/api/auth/sign-in/local`, { method: 'POST', headers: { 'Content-Type': 'application/json', Origin: origin }, body: '{}' })
   add(local.status === 404, `POST ${origin}/api/auth/sign-in/local answers 404 (the development login is off)`, `HTTP ${local.status}`)
+
+  // The Sparklingstadt ID login is gone (v2.72.0).
+  const sid = await send(`${origin}/api/auth/callback/sid`)
+  add(sid.status === 404, `${origin}/api/auth/callback/sid answers 404 (the Sparklingstadt ID login is gone)`, `HTTP ${sid.status}`)
 
   // The Auth.js endpoints are gone.
   for (const path of ['session', 'providers', 'csrf']) {

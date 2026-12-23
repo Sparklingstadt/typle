@@ -4,7 +4,6 @@ import TypingDemo from '@/components/SignIn/TypingDemo'
 import { PageMain } from '@/components/ui/page-layout'
 import { demoConfigured } from '@/lib/demoLogin'
 import { githubConfigured } from '@/lib/githubLogin'
-import { sidConfigured } from '@/lib/sidLogin'
 import { returnPath } from '@/lib/returnPath'
 import SignInForm from './signin-form'
 
@@ -19,21 +18,16 @@ export default async function SignIn({ searchParams }: { searchParams: Promise<{
   const params = await searchParams
   const returnTo = returnPath(params.returnTo)
   const github = githubConfigured()
-  const sid = sidConfigured()
   const demo = demoConfigured()
   const words = (['word1', 'word2', 'word3'] as const).map(key => ({
     input: t(`typingDemo.${key}.input`), meaning: t(`typingDemo.${key}.meaning`),
   }))
   return <PageMain width="narrow">
     <TypingDemo words={words} />
-    <header className="mb-6 space-y-1">
+    <header className="mb-6">
       <h1 className="text-2xl font-bold">{t('signIn')}</h1>
-      {/* It names both logins, so it is shown only when both are offered. */}
-      {sid && github && <p className="text-sm text-muted-foreground">
-        {t.rich('signInIntro', { b: chunks => <strong className="font-semibold text-foreground">{chunks}</strong> })}
-      </p>}
     </header>
     {/* Better Auth sends a login that failed on its side here with ?error=<code> (errorCallbackURL, onAPIError.errorURL): every code is the one message. */}
-    <SignInForm returnTo={returnTo} github={github} sid={sid} demo={demo} authError={params.error !== undefined} />
+    <SignInForm returnTo={returnTo} github={github} demo={demo} authError={params.error !== undefined} />
   </PageMain>
 }

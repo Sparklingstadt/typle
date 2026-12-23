@@ -16,9 +16,10 @@ v2.55.2（#366）でこの設計を書いてから、アプリと公開のしか
 | DB の読み書きを Prisma Client（`@prisma/adapter-pg` と `pg` のプール）に、マイグレーションを `prisma migrate deploy` に戻した | v2.60.7・v2.60.8 | マイグレーションの単発タスクのコマンドが変わった（反映済み） |
 | ログインを Auth.js から Better Auth に移した | v2.62.0・v2.62.1 | 秘密の値が `AUTH_SECRET` から `BETTER_AUTH_SECRET` に変わった。回数制限は Better Auth のもの（下の「接続元の IP と回数制限」） |
 | 共有のデモアカウントを足した。毎日 Vercel Cron が `/api/demo/reset` を呼んで中身を戻す | v2.63.0 | AWS に Vercel Cron の代わりが要る。`DEMO_LOGIN`・`CRON_SECRET` が要る |
+| Sparklingstadt ID のログインをなくした | v2.72.0 | v2.59.0 で要るとした `AUTH_SID_*` は要らない（下の構成と 3a からも外した） |
 
 CDK（`infra/`）と手順書（`docs/aws/`）は、Better Auth への移行（`BETTER_AUTH_SECRET`）までは追いついている。
-Sparklingstadt ID・デモアカウント・メールの削除はまだ反映されていない（「作業の順序」の 3a）。
+デモアカウント・メールの削除はまだ反映されていない（「作業の順序」の 3a）。
 
 ## 目的
 
@@ -31,7 +32,7 @@ typle の本番（`https://typle.sparklingstadt.com`）を、Vercel（アプリ�
 ## 目標
 
 - 本番のアプリが AWS の東京リージョン（`ap-northeast-1`）の ECS Fargate で動き、DB は RDS for PostgreSQL になる。
-- 同じドメイン `typle.sparklingstadt.com` で、ログイン（Sparklingstadt ID・GitHub・デモアカウント）と保存が今までどおり動き、デモアカウントの中身が毎日戻る。
+- 同じドメイン `typle.sparklingstadt.com` で、ログイン（GitHub・デモアカウント）と保存が今までどおり動き、デモアカウントの中身が毎日戻る。
 - Neon の本番データを、欠けなく RDS に移す。
 - 持ち主がまず AWS コンソールで手順書どおりに一通り作って理解し（練習環境）、そのあと同じ構成を AWS CDK（TypeScript）で
   コードにして本番を作る。本番の構成はリポジトリのコードで再現できる。
@@ -54,7 +55,7 @@ typle の本番（`https://typle.sparklingstadt.com`）を、Vercel（アプリ�
 
 - 本番のデータが1行でも失われる、または移行のあいだの書き込みが Neon にだけ残る。
 - ログインの回数制限（Better Auth の `rateLimit`）が、`x-forwarded-for` を偽ることですり抜けられる（下の「接続元の IP と回数制限」）。
-- 秘密の値（DB のパスワード・`BETTER_AUTH_SECRET`・GitHub と Sparklingstadt ID の secret・`CRON_SECRET`・AWS の鍵）が
+- 秘密の値（DB のパスワード・`BETTER_AUTH_SECRET`・GitHub の secret・`CRON_SECRET`・AWS の鍵）が
   リポジトリ・イメージ・タスク定義の平文に入る。
 - 切り替えで全員がログアウトされる（`BETTER_AUTH_SECRET` が Vercel と違う）。ただし、Vercel の値が読めないときは持ち主が受け入れる（`docs/aws/production.md` の 8）。
 - デモアカウントの中身が戻らなくなる（Vercel Cron の代わりがない）。
@@ -103,10 +104,9 @@ CDK で作り直すと本番の切り替えが2回になる。練習環境なら
   `scripts/check-production.cjs` を流す。CI が使えないときだけ、持ち主の Mac から手で公開する（`docs/release-workflow.md`）。
 - DB は Neon。`DATABASE_URL` は Neon の pooler、マイグレーションは `DIRECT_URL`（`npm run db:migrate`: `scripts/check-migrations.cjs` のあと `prisma migrate deploy`）。
 - `src/server/database.ts` は、Prisma Client を `@prisma/adapter-pg` で `pg` のプール（インスタンスごとに `max: 5`）に載せる。コメントは Vercel と AWS の両方を書いてある。
-- ログインは Better Auth（`src/server/betterAuth.ts`）。Sparklingstadt ID（OpenID Connect、`AUTH_SID_ISSUER`・`AUTH_SID_ID`・`AUTH_SID_SECRET`）、
-  GitHub（`AUTH_GITHUB_ID`・`AUTH_GITHUB_SECRET`）、共有のデモアカウント（`DEMO_LOGIN=1`）。秘密は `BETTER_AUTH_SECRET`、
-  基準の URL は `AUTH_URL`（GitHub と Sparklingstadt ID のコールバックの origin、保存を受け付ける唯一の origin）。
-  Sparklingstadt ID の OAuth クライアントは `id.sparklingstadt.com` に `<AUTH_URL>/api/auth/callback/sid` で登録してある。
+- ログインは Better Auth（`src/server/betterAuth.ts`）。GitHub（`AUTH_GITHUB_ID`・`AUTH_GITHUB_SECRET`）、共有のデモアカウント（`DEMO_LOGIN=1`）。秘密は `BETTER_AUTH_SECRET`、
+  基準の URL は `AUTH_URL`（GitHub のコールバックの origin、保存を受け付ける唯一の origin）。
+  Sparklingstadt ID のログインは v2.72.0 でなくした。
 - 回数制限は Better Auth の `rateLimit`（`/sign-in/social`・`/sign-in/demo`・`/get-session` に独自の枠）。保存先は既定のメモリー（インスタンスごと）。
   接続元の IP は `x-forwarded-for` から取るが、`advanced.ipAddress.trustedProxies` を設定していないので、**値が1つのときだけ**信じる。
   値が2つ以上なら IP が分からないものとして、その道の共有の枠1つで数える。
@@ -115,7 +115,7 @@ CDK で作り直すと本番の切り替えが2回になる。練習環境なら
 - メールは送らない（v2.59.0 から）。アプリのコードに Resend も `TYPLE_MAIL_FROM` もない。
 - Vercel 専用のもの: `@vercel/analytics`（`src/components/WebAnalytics.tsx`、`VERCEL=1` のときだけ）、`src/server/settings.ts` の
   `VERCEL !== '1'`（開発ログインを Vercel で無効にする）、`src/lib/siteUrl.ts` の `VERCEL_PROJECT_PRODUCTION_URL`、`vercel.json` の Cron。
-- `scripts/check-production.cjs` は本番ドメイン（ホーム、`/api/auth/*`、GitHub と Sparklingstadt ID のログインの始まり）と、
+- `scripts/check-production.cjs` は本番ドメイン（ホーム、`/api/auth/*`、GitHub のログインの始まり）と、
   `typle-r-six.vercel.app`（ページが本番へ 308 で移ること、`/api/health`）を確かめる。後者は iPad・Mac 版のアプリが `/api/*` を呼ぶため残している。
 - ほかに Vercel を前提にしているもの: `src/app/layout.tsx` の `onVercel`、`src/proxy.ts` の matcher と `next.config.mjs` の CSP の
   `_vercel`、紹介ページの「アクセス解析」の節（6言語、`src/app/about/page.tsx`）。`src/lib/analytics.ts` は `WebAnalytics.tsx` からしか使われていない。
@@ -125,7 +125,7 @@ CDK で作り直すと本番の切り替えが2回になる。練習環境なら
 - `public/` は約 14MB（手書き認識の onnxruntime の wasm を含む。`postinstall`・`prebuild` で `node_modules` から写す）。
 - AWS 側の用意（v2.55.2 から）: `Dockerfile`（`output: 'standalone'`）、`infra/` の CDK（スタック `TypleBase`・`Typle`）、`scripts/deploy-aws.cjs`、
   `docs/aws/` の手順書。`infra/cdk.json` の `dnsTarget` は `vercel` のままで、切り替えはまだ行っていない。
-- CDK と今のアプリの食い違い: タスク定義に `AUTH_SID_*`・`DEMO_LOGIN`・`CRON_SECRET` がなく、使わなくなった `RESEND_API_KEY`（シークレット）と
+- CDK と今のアプリの食い違い: タスク定義に `DEMO_LOGIN`・`CRON_SECRET` がなく、使わなくなった `RESEND_API_KEY`（シークレット）と
   `TYPLE_MAIL_FROM`（`mailFrom` の入力）が残っている。デモアカウントを戻す仕組みもない。
 
 ## 構成（本番）
@@ -134,7 +134,7 @@ CDK で作り直すと本番の切り替えが2回になる。練習環境なら
 利用者 ─HTTPS─▶ Route 53（typle.sparklingstadt.com）
                  └▶ ALB（パブリックサブネット×2 AZ、ACM の証明書、HTTP は HTTPS へ 301）
                       └▶ ECS Fargate のタスク×1（パブリックサブネット、ARM64、0.5 vCPU / 1 GB、:3000）
-                           ├─ Secrets Manager（DATABASE_URL・BETTER_AUTH_SECRET・AUTH_GITHUB_SECRET・AUTH_SID_SECRET・CRON_SECRET）
+                           ├─ Secrets Manager（DATABASE_URL・BETTER_AUTH_SECRET・AUTH_GITHUB_SECRET・CRON_SECRET）
                            ├─ CloudWatch Logs
                            └▶ RDS for PostgreSQL 17（プライベートサブネット×2 AZ、db.t4g.micro、シングル AZ）
 
@@ -142,7 +142,7 @@ EventBridge（毎日 19:00 UTC）─HTTPS─▶ https://typle.sparklingstadt.com
 ```
 
 - **VPC**: 2 AZ。パブリックサブネット（ALB とタスク）とプライベートサブネット（RDS）。**NAT Gateway は作らない**（月 $40 以上かかる）。
-  タスクはパブリック IP を持ち、外（GitHub・Sparklingstadt ID・ECR・Secrets Manager）へはインターネットゲートウェイから出る。
+  タスクはパブリック IP を持ち、外（GitHub・ECR・Secrets Manager）へはインターネットゲートウェイから出る。
   受け付けるのはセキュリティグループで ALB からの :3000 だけ。
 - **セキュリティグループ**: ALB は 80/443 を全体から。タスクは ALB からの 3000 だけ。RDS はタスク（とマイグレーション・データ移行のタスク）からの 5432 だけ。
 - **RDS**: PostgreSQL 17（ローカルの `compose.yaml` と同じメジャー版）、gp3 20GB、保存時の暗号化、自動バックアップ 7 日、削除保護あり、
@@ -153,9 +153,8 @@ EventBridge（毎日 19:00 UTC）─HTTPS─▶ https://typle.sparklingstadt.com
 - **ECR**: イメージのリポジトリ。タグは `v<package.json の version>`。古いイメージはライフサイクルルールで 10 個まで残す。
 - **ECS**: クラスター1つ、サービス1つ（タスク1）。ヘルスチェックは ALB のターゲットグループから `/api/health`。
   デプロイはローリング（最小 100%・最大 200%）とデプロイのサーキットブレーカー（失敗したら前のリビジョンに戻す）。
-- **Secrets Manager**: アプリのタスクには上の5つ。タスクの実行ロールだけが読める。ほかに単発のタスク用の `APP_DB_PASSWORD`・`NEON_DIRECT_URL`（どちらも CDK で器だけ作る）。
-  秘密でない値（`AUTH_URL`・`SITE_URL`・`AUTH_GITHUB_ID`・`AUTH_SID_ISSUER`・`AUTH_SID_ID`・`DEMO_LOGIN=1`）はタスク定義の環境変数。
-  `AUTH_SID_ID` と `AUTH_SID_SECRET` は、Vercel と同じクライアントを使い続けてよい（コールバックの URL は同じ本番ドメインなので、登録を変えなくてよい）。
+- **Secrets Manager**: アプリのタスクには上の4つ。タスクの実行ロールだけが読める。ほかに単発のタスク用の `APP_DB_PASSWORD`・`NEON_DIRECT_URL`（どちらも CDK で器だけ作る）。
+  秘密でない値（`AUTH_URL`・`SITE_URL`・`AUTH_GITHUB_ID`・`DEMO_LOGIN=1`）はタスク定義の環境変数。
 - **デモアカウントを戻す**: Vercel Cron の代わりに、EventBridge のスケジュールのルールから **API destination** で
   `GET https://typle.sparklingstadt.com/api/demo/reset` を毎日 19:00 UTC に呼ぶ。`Authorization: Bearer <CRON_SECRET>` は EventBridge の
   connection（API キーの認可。値は EventBridge が Secrets Manager に持つ）に入れる。アプリのコードは変えない。
@@ -256,7 +255,7 @@ main の CI の `deploy` ジョブ（`vercel deploy --prod` と本番の確認�
    Neon の接続文字列はそのタスクにだけ Secrets Manager から渡す。
 3. 主なテーブルの行数を Neon と RDS で比べる（`scripts/` に比べる SQL を用意）。違えば中止して Vercel の停止を解く。
 4. DNS のレコードを ALB に向ける（`infra/cdk.json` の `dnsTarget` を `aws` にして `TypleBase` を deploy）。
-5. `npm run check:production` が新しい構成で通ること、本番で Sparklingstadt ID・GitHub・デモアカウントのログインと保存を、
+5. `npm run check:production` が新しい構成で通ること、本番で GitHub・デモアカウントのログインと保存を、
    持ち主のテスト用アカウントで手で確かめる。EventBridge からデモのリセットを一度手で呼べること（200）も確かめる。
 6. 5 までに問題があれば DNS を Vercel に戻し、Vercel の停止を解く（Neon には停止の前のデータがそのまま残っているので戻せる）。
    5 が通ったら、そこが**戻れない点**。そのあとは利用者の書き込みが RDS にだけあるので Neon には戻さず、問題は RDS のまま
@@ -297,7 +296,7 @@ Vercel と Neon は切り替えのあとも消さずに、**予備として今�
 9. 片付け（作った順の逆に消す。消し忘れを Cost Explorer で確かめる）
 
 練習環境では Neon のデータのコピーを使ってよい。GitHub のログインには練習環境用の OAuth App を使う。
-Sparklingstadt ID とデモアカウントは練習環境では使わない（設定しなければ、そのログインだけが出ない）。
+デモアカウントは練習環境では使わない（設定しなければ、そのログインだけが出ない）。
 手順書は v2.55.2 で書いたもので、`RESEND_API_KEY` の扱いなどメールの記述が残っている。3a の PR で直す。
 
 ## CDK（本番）
@@ -327,7 +326,7 @@ Sparklingstadt ID とデモアカウントは練習環境では使わない（�
 2. 持ち主: アカウントの準備と練習環境。終わったら**練習環境を消してから**次へ進む（二重の課金を避ける）
 3. 持ち主: 本番のスタックを作り、空の RDS にマイグレーションを流し、ALB の IP を指定して動くことを確かめる（`docs/aws/production.md`）。
    データの移行のリハーサルもこのスタックで行う。写したデータは残してよい（当日に `pg_restore --clean` が入れ直す）
-   - 3a. PR: CDK と手順書を今のアプリに合わせる。タスク定義に `AUTH_SID_ISSUER`・`AUTH_SID_ID`・`AUTH_SID_SECRET`・`DEMO_LOGIN`・`CRON_SECRET` を足し、
+   - 3a. PR: CDK と手順書を今のアプリに合わせる。タスク定義に `DEMO_LOGIN`・`CRON_SECRET` を足し、
      `RESEND_API_KEY` と `mailFrom`（`TYPLE_MAIL_FROM`）を外し、EventBridge のデモのリセットと、その失敗のアラームを足す。
      `docs/aws/` の秘密の値の表とメールの記述を直す。**3 で本番の `Typle` スタックを作る前に**出す（作ったあとなら、次の deploy で反映される）
    - 3b. PR: AWS のデプロイを CI に載せる用意。`TypleBase` に GitHub の OIDC のプロバイダーとロールを足し、`deploy-aws.cjs` を CI で動くように直し、
