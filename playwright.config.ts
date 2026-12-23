@@ -27,6 +27,12 @@ export default defineConfig({
   // Next.js serves the pages and the API (Route Handlers): every /api path is a Route Handler since v2.46.10.
   webServer: [
     {
+      command: 'node tests/e2e/fakeResend.cjs',
+      url: 'http://127.0.0.1:3198/emails',
+      reuseExistingServer: false,
+      timeout: 10000,
+    },
+    {
       env: {
         BETTER_AUTH_SECRET: 'typle-e2e-only-better-auth-secret-32-bytes',
         AUTH_URL: 'http://127.0.0.1:3101',
@@ -38,6 +44,12 @@ export default defineConfig({
         // The shared demo account and the secret of its daily reset (tests/e2e/demo-login.spec.ts).
         DEMO_LOGIN: '1',
         CRON_SECRET: 'e2e-cron',
+        // The email login, whose mails go to the fake Resend below. The mails of all runs on this database would soon
+        // reach the day's cap, so each run counts its own.
+        RESEND_API_KEY: 'e2e',
+        TYPLE_MAIL_FROM: 'Typle <typle@example.test>',
+        TYPLE_RESEND_URL: 'http://127.0.0.1:3198/emails',
+        TYPLE_MAIL_CAP_SCOPE: `e2e-${Date.now()}`,
       },
       command: 'node node_modules/next/dist/bin/next start -p 3101 -H 127.0.0.1',
       url: 'http://127.0.0.1:3101',

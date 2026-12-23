@@ -14,7 +14,7 @@ test('an /api/auth path that the logins do not use is not found', async ({ page 
     expect(response.status(), path).toBe(404)
     expect(await response.json(), path).toEqual({ error: 'notFound' })
   }
-  for (const path of ['/api/auth/token', '/api/auth/sign-up/email', '/api/auth/sign-in/email', '/api/auth/revoke-sessions',
+  for (const path of ['/api/auth/token', '/api/auth/revoke-sessions', '/api/auth/change-password', '/api/auth/change-email',
     '/api/auth/update-user', '/api/auth/delete-user', '/api/auth/link-social', '/api/auth/get-session']) {
     const response = await page.request.post(path, { headers: { Origin: origin }, data: {} })
     expect(response.status(), path).toBe(404)
@@ -32,8 +32,8 @@ test('local login is not found in production', async ({ page }) => {
   }
 })
 
-// The top bar goes to /signin with the page being viewed, and /signin offers GitHub alone (no FFPF ID), coming back to
-// that page.
+// The top bar goes to /signin with the page being viewed, and its GitHub button comes back to that page.
+// There is no FFPF ID.
 test('/signin has the GitHub button, and the login comes back to the page', async ({ page }) => {
   await skipWelcome(page)
   await page.goto('/home')

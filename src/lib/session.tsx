@@ -140,12 +140,8 @@ async function askEmailLogin(path: string, body: Record<string, string>): Promis
   return error ? { status: error.status, code: error.code } : { status: 200 }
 }
 
-/**
- * Where the link of a confirmation mail leads, which then goes on to returnTo. Better Auth takes only letters, digits and
- * a few signs in it, so the ones encodeURIComponent leaves are encoded too.
- */
-const verifiedPath = (returnTo: string) =>
-  `/verified?returnTo=${encodeURIComponent(returnTo).replace(/[!'()*~]/g, sign => `%${sign.charCodeAt(0).toString(16).toUpperCase()}`)}`
+/** Where the link of a confirmation mail leads, which then goes on to returnTo. */
+const verifiedPath = (returnTo: string) => `/verified?returnTo=${encodeURIComponent(returnTo)}`
 
 /** 'sent' for every address, whether it has an account or not; 'limited' after too many requests. Rejects otherwise. */
 async function askForMail(path: string, body: Record<string, string>): Promise<'sent' | 'limited'> {

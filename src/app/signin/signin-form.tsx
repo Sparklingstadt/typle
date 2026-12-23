@@ -4,6 +4,7 @@ import { LogIn, UserRound } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 import { FormField, FormLink, FormMessage, ResendVerification, withReturnTo } from '@/components/AccountForm'
 import { Button } from '@/components/ui/button'
+import { realEmail } from '@/lib/emailLogin'
 import { signInDemo, signInWithEmail, signInWithGitHub } from '@/lib/session'
 
 type Failure = 'failed' | 'refused' | 'limited' | 'unverified'
@@ -17,6 +18,7 @@ export default function SignInForm({ returnTo, email, github, demo, authError }:
   const errors = useTranslations('errors')
   const [address, setAddress] = useState('')
   const [password, setPassword] = useState('')
+  const [problem, setProblem] = useState('')
   const [busy, setBusy] = useState(false)
   // A login that could not start, or that Better Auth sent back here, is one message ('failed'); 'refused' does not tell
   // whether the address, the password or a pause after failures is the cause.
@@ -40,20 +42,28 @@ export default function SignInForm({ returnTo, email, github, demo, authError }:
     {email && <form className="space-y-4" method="post" noValidate onSubmit={async event => {
       event.preventDefault()
       if (busy) return
-      setBusy(true)
+      // Read from the fields, not from the state: a password manager may have filled them before React ran.
+      const values = new FormData(event.currentTarget)
+      const typed = { email: String(values.get('email')), password: String(values.get('password')) }
+      setAddress(typed.email)
+      setPassword(typed.password)
       setFailure(null)
+      const email = realEmail(typed.email)
+      setProblem(email ? '' : auth('emailFormat'))
+      if (!email) return
+      setBusy(true)
       try {
-        const result = await signInWithEmail(address, password, returnTo)
+        const result = await signInWithEmail(email, typed.password, returnTo)
         if (result === 'signedIn') return
-        if (result === 'unverified') setUnverified(address)
+        if (result === 'unverified') setUnverified(email)
         setFailure(result)
       } catch { setFailure('failed') }
       setBusy(false)
     }}>
-      <FormField label={auth('fields.email')} name="email" type="email" autoComplete="email" value={address} onChange={setAddress} disabled={busy} />
+      <FormField label={auth('fields.email')} name="email" type="email" autoComplete="email" value={address} onChange={setAddress} error={problem} disabled={busy} />
       <FormField label={auth('fields.password')} name="password" type="password" autoComplete="current-password"
         value={password} onChange={setPassword} disabled={busy} />
-      <Button type="submit" size="lg" className="w-full" disabled={busy || !address || !password}>{auth('signIn.submit')}</Button>
+      <Button type="submit" size="lg" className="w-full" disabled={busy}>{auth('signIn.submit')}</Button>
       {message}
       <p className="flex flex-wrap justify-between gap-x-4 gap-y-1">
         <FormLink href={withReturnTo('/signup', returnTo)}>{auth('signIn.signUp')}</FormLink>
