@@ -1,4 +1,4 @@
-import { BookOpen, ExternalLink, History, House, Info, Keyboard, List, Monitor, Plus, Settings, Sparkles, TableProperties, TextCursorInput, Trophy, type LucideIcon } from "lucide-react"
+import { BookOpen, ExternalLink, History, House, Info, Keyboard, Library, List, Monitor, Settings, Sparkles, TableProperties, TextCursorInput, Trophy, type LucideIcon } from "lucide-react"
 import type nav from "@/messages/ja/nav.json"
 
 // Names are keys of the `nav` messages; each matches its page's heading so the sidebar and the page read the same.
@@ -14,8 +14,9 @@ export const mainNavigation: NavGroup[] = [
   ] },
   { label: "wordLists", links: [
     { name: "edit", path: "/edit", icon: List },
+    // Creating a pack is a button on /edit and /play: this row opens the catalog.
+    { name: "catalog", path: "/packs/catalog", icon: Library },
     { name: "words", path: "/words", icon: TableProperties },
-    { name: "create", path: "/packs/create", icon: Plus },
   ] },
   { label: "settings", links: [
     { name: "general", path: "/settings", icon: Settings },

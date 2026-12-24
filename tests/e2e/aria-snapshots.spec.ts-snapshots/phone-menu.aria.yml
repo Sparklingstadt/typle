@@ -28,11 +28,11 @@
           - link "単語パック":
             - /url: /edit
         - listitem:
+          - link "公式パック":
+            - /url: /packs/catalog
+        - listitem:
           - link "単語一覧":
             - /url: /words
-        - listitem:
-          - link "パックを作成":
-            - /url: /packs/create
     - group "設定":
       - paragraph: 設定
       - list:
