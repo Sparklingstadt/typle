@@ -16,20 +16,21 @@
   },
   "start": {
     "title": "Get started in 3 steps",
-    "follow": {
-      "title": "Follow official packs",
-      "text": "Follow official packs such as Go or Kotlin to put them in your packs and start practicing right away.",
-      "action": "Official packs"
+    "practice": {
+      "title": "Start with an official pack",
+      "text": "Open “Practice” and choose an official pack: you follow it, and its first list starts right away.",
+      "action": "Practice"
     },
-    "create": {
-      "title": "Make your own pack",
-      "text": "Choose word lists you already have and put them together in a pack. Word lists can be created on their own, and imported from CSV files.",
-      "action": "Create a pack"
+    "add": {
+      "title": "Add more packs",
+      "text": "Follow other official packs, or make a pack from your own word lists. Word lists can also be imported from CSV files.",
+      "catalog": "Official packs",
+      "create": "Create a pack"
     },
     "review": {
       "title": "Review your records",
-      "text": "When you finish a list, your record is saved automatically, so you can check your personal best and how your time changes.",
-      "action": "Best records"
+      "text": "When you finish a list, your record is saved automatically. See your past practice, newest first; your personal bests are in “Best records”.",
+      "action": "Practice history"
     }
   },
   "legend": {
