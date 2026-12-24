@@ -8,7 +8,10 @@
   "menu": "Меню",
   "groups": {
     "practice": "Тренировка",
-    "wordLists": "Списки слов",
+    "wordLists": "Списки слов"
+  },
+  "sections": {
+    "records": "Результаты",
     "settings": "Настройки"
   },
   "links": {

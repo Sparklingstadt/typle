@@ -5,6 +5,7 @@ import { ErrorAlert } from '@/components/ui/alert'
 import { Skeleton } from '@/components/ui/skeleton'
 import InterestSettings from '@/components/Settings/InterestSettings'
 import InterestPacks from '@/components/Settings/InterestPacks'
+import SectionTabs from '@/components/SectionTabs'
 import PageStorageBadge from '@/components/PageStorageBadge'
 import { PageHeader, PageMain } from '@/components/ui/page-layout'
 
@@ -13,6 +14,7 @@ export default function Interests() {
   const t = useTranslations('interests')
   const common = useTranslations('common')
   return <PageMain width="narrow">
+    <SectionTabs section="settings" />
     <PageHeader title={t('title')} description={t('description')}>
       {workspace.ready && <PageStorageBadge storage={workspace.storage} />}
     </PageHeader>

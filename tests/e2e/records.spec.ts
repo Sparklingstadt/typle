@@ -1,5 +1,6 @@
 import { test, expect, type Page } from '@playwright/test'
 import { guestWorkspace } from './guestData'
+import { skipWelcome } from './welcome'
 const key = 'typle-r:guest-workspace:v1'
 const minute = 60 * 1000
 const day = 24 * 60 * minute
@@ -147,4 +148,19 @@ test('unreadable saved data shows the error, not an empty history', async ({ pag
   const main = page.getByRole('main')
   await expect(main.getByRole('alert')).toContainText('保存データを読み込めません')
   await expect(main.getByText('まだ練習記録がありません')).toHaveCount(0)
+})
+
+test('the records and the best records share one row of the sidebar and link to each other with tabs', async ({ page }) => {
+  await skipWelcome(page)
+  await page.goto('/home')
+  await page.getByRole('navigation', { name: 'メインナビゲーション' }).getByRole('link', { name: '記録', exact: true }).click()
+  await expect(page).toHaveURL(/\/records$/)
+  const tabs = page.getByRole('navigation', { name: '記録', exact: true })
+  await expect(tabs.getByRole('link')).toHaveText(['練習記録', 'ベスト記録'])
+  await expect(tabs.getByRole('link', { name: '練習記録' })).toHaveAttribute('aria-current', 'page')
+  await tabs.getByRole('link', { name: 'ベスト記録' }).click()
+  await expect(page).toHaveURL(/\/rankings$/)
+  await expect(tabs.getByRole('link', { name: 'ベスト記録' })).toHaveAttribute('aria-current', 'page')
+  await page.setViewportSize({ width: 390, height: 844 })
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
 })

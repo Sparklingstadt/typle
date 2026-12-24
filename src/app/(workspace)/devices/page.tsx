@@ -4,6 +4,7 @@ import { useTranslations } from 'next-intl'
 import { useWordLists } from '@/hooks/useWordLists'
 import { ErrorAlert } from '@/components/ui/alert'
 import { Skeleton } from '@/components/ui/skeleton'
+import SectionTabs from '@/components/SectionTabs'
 import PageStorageBadge from '@/components/PageStorageBadge'
 import { PageHeader, PageMain } from '@/components/ui/page-layout'
 import DeviceManager from '@/components/Devices/DeviceManager'
@@ -13,6 +14,7 @@ export default function Devices() {
   const t = useTranslations('devices')
   const common = useTranslations('common')
   return <PageMain width="narrow">
+    <SectionTabs section="settings" />
     <PageHeader title={t('title')} description={t.rich('description', { link: chunks => <Link href="/play" className="underline underline-offset-3 hover:text-foreground">{chunks}</Link> })}>
       {workspace.ready && <PageStorageBadge storage={workspace.storage} />}
     </PageHeader>
