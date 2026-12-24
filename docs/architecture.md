@@ -32,7 +32,7 @@ v2.46.11 まではバックエンドの一部が Go（`server/`、Vercel の Go 
 - **Cookie のキャッシュ**：Cookie にセッションを最大300秒（5分）キャッシュし、そのあいだは DB を読みません。そのため「すべての端末からログアウト」のあと、ほかの端末は最大5分、ログインしたままに見えます。この操作は `POST /api/account/signout-everywhere` で、そのユーザーのセッションをすべて消し、このブラウザーの Cookie も消します（Origin の確かめとログインの確かめは残っています）。
 - **ユーザーの ID**：Better Auth の `user.id` はアカウント ID（`github:<GitHub のユーザー番号>`・`email:<UUID>`・`sid:<sub>`・`password:<UUID>`・`ffpf:<sub>`、開発用は `github:0`）そのもので、ワークスペースと記録の `owner_id` です。本物のメールアドレスを持つのは `email:` のユーザーだけで、ほかは `<アカウント ID>@users.invalid` を入れます（プロフィールから写しません）。メールによる自動のひも付けは使いません（`accountLinking` はオフ）。
 - **GitHub**（`AUTH_GITHUB_ID`・`AUTH_GITHUB_SECRET` が揃っているとき）：`POST /api/auth/sign-in/social`（`provider: "github"`）で始まり、callback は `/api/auth/callback/github` です。scope は付けません。
-- **メールアドレスとパスワード**（`RESEND_API_KEY`・`TYPLE_MAIL_FROM` が揃っているとき。v2.73.0 から）：下の節のとおりです。
+- **メールアドレスとパスワード**（`RESEND_API_KEY`・`TYPLE_MAIL_FROM` が揃っているとき。v2.76.0 から）：下の節のとおりです。
 - **開発用**（`POST /api/auth/sign-in/local`）：`github:0`。[development.md](development.md) の「開発用ログインで起動」の条件を満たすときだけ有効で、本番では 404 です（`src/server/localLogin.ts`）。
 
 API（workspace など）は `auth.api.getSession` でログインを読みます（`src/server/account.ts` の `signedIn`）。`Authorization` ヘッダーは読みません。
@@ -66,7 +66,7 @@ Sparklingstadt ID（OpenID Connect、provider id `sid`）でのログインは v
 
 ID とパスワードのログインは v2.59.0 でなくしました。登録・パスワードを忘れた・ID を忘れた・メールの確認とパスワードの再設定のリンク・設定の「アカウント」（メールの送り直しとパスワードの変更）の画面と、`/api/account/*` のうち `signout-everywhere` 以外の API、`password` のログイン、メール（Resend）の送信もなくしています。
 
-- `/forgot-id`・`/verify-email` は 404（`/signup`・`/forgot-password`・`/reset-password` は v2.73.0 からメールアドレスのログインの画面です）、`/api/auth/callback/password` も 404 です。
+- `/forgot-id`・`/verify-email` は 404（`/signup`・`/forgot-password`・`/reset-password` は v2.76.0 からメールアドレスのログインの画面です）、`/api/auth/callback/password` も 404 です。
 - v2.58.0 までに ID とパスワードでログインしたセッション（アカウント ID が `password:` で始まる）は、ログインから30日で切れるまで使えます。
 - そのアカウントのデータ（`typle_users` などの DB の行）はそのまま残りますが、開く方法はありません（v2.71.4 までは Sparklingstadt ID をひも付けて使えました）。
 - 「Typleについて」の「メールアドレスの扱い」と、ホーム・トップページ・使い方の「GitHub または ID とパスワード」の説明は v2.60.1 で直しました。`npm run check:production` は、Better Auth のログインの開始（GitHub）と、メールアドレスのログインが登録のないアドレスを断ることと、Sparklingstadt ID の callback と Auth.js の経路が 404 であることを確かめます。

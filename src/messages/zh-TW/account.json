@@ -37,5 +37,15 @@
       "input": "jianpan",
       "meaning": "鍵盤"
     }
+  },
+  "importBrowser": {
+    "title": "可以將登入前的資料匯入帳號",
+    "counts": "此瀏覽器中的資料：{packs} 個包、{records} 筆練習紀錄、{devices} 台裝置",
+    "description": "資料會加入帳號中。帳號中已有的內容不會被刪除，瀏覽器中的資料也會保留。之後也可以在「設定」的「一般」中匯入。",
+    "action": "匯入帳號",
+    "importing": "正在匯入…",
+    "later": "稍後",
+    "done": "已將瀏覽器中的資料匯入帳號。",
+    "failed": "無法匯入，請再試一次。"
   }
 }

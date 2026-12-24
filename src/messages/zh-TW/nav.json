@@ -8,7 +8,10 @@
   "menu": "選單",
   "groups": {
     "practice": "練習",
-    "wordLists": "單字清單",
+    "wordLists": "單字清單"
+  },
+  "sections": {
+    "records": "紀錄",
     "settings": "設定"
   },
   "links": {
@@ -18,7 +21,7 @@
     "rankings": "最佳紀錄",
     "edit": "單字包",
     "words": "單字一覽",
-    "create": "建立包",
+    "catalog": "官方包",
     "general": "一般",
     "input": "輸入",
     "interests": "興趣",

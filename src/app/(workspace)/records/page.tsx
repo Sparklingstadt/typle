@@ -5,6 +5,7 @@ import { useTranslations } from "next-intl"
 import { ErrorAlert } from "@/components/ui/alert"
 import { Skeleton } from "@/components/ui/skeleton"
 import { useWordLists } from "@/hooks/useWordLists"
+import SectionTabs from "@/components/SectionTabs"
 import PageStorageBadge from "@/components/PageStorageBadge"
 import { PageHeader, PageMain } from "@/components/ui/page-layout"
 import RecordHistory from "@/components/Records/RecordHistory"
@@ -23,6 +24,7 @@ function RecordsPage() {
   const workspace = useWordLists()
   const link = "underline underline-offset-3 hover:text-foreground"
   return <PageMain width="medium">
+    <SectionTabs section="records" />
     <PageHeader title={t('title')} description={t.rich('intro', {
         rankings: chunks => <Link href="/rankings" className={link}>{chunks}</Link>,
         home: chunks => <Link href="/home" className={link}>{chunks}</Link>,

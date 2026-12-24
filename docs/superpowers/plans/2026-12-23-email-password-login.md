@@ -19,7 +19,7 @@
 - 文言は6言語（ja・en・fr・ru・zh-CN・zh-TW）に同じキーで置く。コードのコメントは英語、文書は日本語。
 - パスワード・トークン・メール本文をログやエラーに入れない。
 - Next.js のコードを書く前に `node_modules/next/dist/docs/` の該当箇所を読む（AGENTS.md）。
-- 途中のコミットは内容だけ。PR のタイトルに `(v2.73.0)`。番号は PR の前に `git tag` と Releases で確かめ直す。
+- 途中のコミットは内容だけ。PR のタイトルに `(v2.76.0)`。番号は PR の前に `git tag` と Releases で確かめ直す。
 
 ## Review Focus
 
@@ -125,6 +125,6 @@ v2.58 の実装（`git show 6f54220^:src/server/limits.ts` と `tests/authLimits
 
 - [ ] テスト：`/sign-in/email` が 401 なら OK、404 と 200 は NG。FAIL を確かめて実装 → PASS
 - [ ] 文書を直す。CHANGELOG には、マージの前に所有者がすること（設計書の最後の節）を書く
-- [ ] 使われていない番号を確かめ、`npm version 2.73.0 --no-git-tag-version`
+- [ ] 使われていない番号を確かめ、`npm version 2.76.0 --no-git-tag-version`
 - [ ] クラウドでは Docker と Node.js 24 がないため、`verify` の各検査を PostgreSQL 16 と Node.js 22 で個別に流し、結果をそのまま PR に書く。Mac での `npm run verify` とスクリーンショットの撮り直しは所有者に渡す
 - [ ] コミット、push、下書きの PR。**マージすると本番に出るので、所有者の確認を待つ**

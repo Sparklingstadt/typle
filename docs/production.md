@@ -13,8 +13,8 @@ Vercel MarketplaceでNeonを接続し、サーバー用の環境変数を設定�
 - `BETTER_AUTH_SECRET`: 暗号学的にランダムな秘密値（Better Auth が Cookie とトークンの署名・暗号化に使います。`openssl rand -base64 32` など）。v2.62.1 で `AUTH_SECRET` から替えました（下の「使わなくなった環境変数」）
 - `AUTH_GITHUB_ID`, `AUTH_GITHUB_SECRET`: 本番用OAuth Appの認証情報
 - `AUTH_URL`: 本番URL。本番OAuth callbackは `<本番URL>/api/auth/callback/github`（v0.55.0 でも変わりません）。この値のオリジンだけを使います
-- `RESEND_API_KEY`: 登録の確認とパスワードの再設定のメールを送る [Resend](https://resend.com) の API キー（v2.73.0 から）。送信元のドメインを Resend で確かめておきます
-- `TYPLE_MAIL_FROM`: メールの差出人。例 `Typle <no-reply@sparklingstadt.com>`（v2.73.0 から）。`RESEND_API_KEY` とこの値の両方がないと、メールアドレスのログインは画面に出ず、API も 404 です。本番の確認（`npm run check:production`）は失敗します
+- `RESEND_API_KEY`: 登録の確認とパスワードの再設定のメールを送る [Resend](https://resend.com) の API キー（v2.76.0 から）。送信元のドメインを Resend で確かめておきます
+- `TYPLE_MAIL_FROM`: メールの差出人。例 `Typle <no-reply@sparklingstadt.com>`（v2.76.0 から）。`RESEND_API_KEY` とこの値の両方がないと、メールアドレスのログインは画面に出ず、API も 404 です。本番の確認（`npm run check:production`）は失敗します
 - `TYPLE_RESEND_URL`・`TYPLE_MAIL_CAP_SCOPE`: **設定しません**（テスト用。メールの送り先の差し替えと、1日の上限の数え分け）
 - `DEMO_LOGIN`: `1` でデモアカウント（ログイン画面の「デモアカウントで試す」）を出します。ほかの値か未設定なら出しません（v2.63.0 から。[features.md](features.md) の「デモアカウント」）
 - `CRON_SECRET`: Vercel Cron が `GET /api/demo/reset` に付ける秘密値（`openssl rand -base64 32` など）。`vercel.json` の `crons` が毎日 19:00 UTC（日本時間 4:00）にデモアカウントを見本に戻します。未設定だと戻す API は 401 で断ります
@@ -51,7 +51,7 @@ docker build --build-arg SITE_URL=https://typle.sparklingstadt.com -t typle-r .
 
 ### FFPF ID でのログイン（廃止）
 
-FFPF ID（ffpf-portal）でのログインは v2.54.0 でなくしました。v2.58.0 で Sparklingstadt ID を足し、v2.72.0 でそれもなくしたので、今のログインはメールアドレスとパスワード（v2.73.0 から）・GitHub・デモアカウントだけです。
+FFPF ID（ffpf-portal）でのログインは v2.54.0 でなくしました。v2.58.0 で Sparklingstadt ID を足し、v2.72.0 でそれもなくしたので、今のログインはメールアドレスとパスワード（v2.76.0 から）・GitHub・デモアカウントだけです。
 
 - `/api/auth/signin/ffpf`・`/api/auth/callback/ffpf` は、プロバイダーがないので 404 です。
 - 環境変数 `FFPF_ID_ISSUER`・`FFPF_ID_CLIENT_ID`・`FFPF_ID_CLIENT_SECRET` は読みません。ログアウトで Cookie `typle-ffpf-relogin` も置きません。

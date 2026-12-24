@@ -37,5 +37,15 @@
       "input": "clavier",
       "meaning": "Dix doigts, un rythme"
     }
+  },
+  "importBrowser": {
+    "title": "Ajoutez à votre compte les données d’avant la connexion",
+    "counts": "Dans ce navigateur : {packs, plural, one {# pack} other {# packs}}, {records, plural, one {# entraînement} other {# entraînements}}, {devices, plural, one {# appareil} other {# appareils}}",
+    "description": "Elles s’ajoutent aux données de votre compte. Rien n’est supprimé du compte, et les données de ce navigateur restent aussi. Vous pourrez le faire plus tard dans « Paramètres », « Général ».",
+    "action": "Ajouter à mon compte",
+    "importing": "Ajout en cours…",
+    "later": "Plus tard",
+    "done": "Les données de ce navigateur ont été ajoutées à votre compte.",
+    "failed": "Impossible d’ajouter les données. Veuillez réessayer."
   }
 }

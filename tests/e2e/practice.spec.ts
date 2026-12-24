@@ -192,7 +192,7 @@ test('Tailwind editor remains accessible and fits mobile and desktop', async ({ 
     await expect(page.getByRole('textbox', { name: '表示する単語 1', exact: true })).toBeFocused()
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true)
     if (width < 1280) await page.getByRole('button', { name: 'メニューを開く' }).click()
-    await expect(page.getByRole('navigation', { name: 'メインナビゲーション' }).getByRole('link', { name: 'パックを作成', exact: true })).toHaveAttribute('href', '/packs/create')
+    await expect(page.getByRole('navigation', { name: 'メインナビゲーション' }).getByRole('link', { name: '公式パック', exact: true })).toHaveAttribute('href', '/packs/catalog')
     if (width < 1280) await page.keyboard.press('Escape')
     await page.screenshot({ path: `test-results/tailwind-editor-${width}.png`, fullPage: true })
   }
@@ -343,7 +343,7 @@ test('desktop sidebar fits 1280×768, stays in view while scrolling, and the ski
   await expect(storage.getByRole('heading', { name: 'このブラウザー', exact: true })).toBeVisible()
   const navigation = page.getByRole('navigation', { name: 'メインナビゲーション' })
   const help = page.getByRole('navigation', { name: 'ヘルプ' })
-  await expect(navigation.getByRole('link', { name: '端末', exact: true })).toBeInViewport({ ratio: 1 })
+  await expect(navigation.getByRole('link', { name: '設定', exact: true })).toBeInViewport({ ratio: 1 })
   await expect(help.getByRole('link', { name: 'GitHub', exact: true })).toBeInViewport({ ratio: 1 })
   await expect(help.getByRole('link', { name: 'Typleについて', exact: true })).toHaveAttribute('aria-current', 'page')
   await expect(page.getByRole('banner', { name: 'トップバー' })).toContainText('このブラウザーに保存')
@@ -544,7 +544,7 @@ for (const theme of ['light', 'dark']) {
 test('devices persist, are locked during practice, and survive rename and deletion in history', async ({ page }) => {
   await seed(page, [{ id: 'devices', name: 'Devices practice', createdAt: '2026-09-27', records: [{ time: 5, date: '2026-09-01' }], words: [{ display: 'ab', input: 'ab', annotation: '' }] }])
   await page.goto('/devices')
-  await expect(page.getByRole('navigation', { name: 'メインナビゲーション' }).getByRole('link', { name: '端末', exact: true })).toHaveAttribute('aria-current', 'page')
+  await expect(page.getByRole('navigation', { name: '設定', exact: true }).getByRole('link', { name: '端末', exact: true })).toHaveAttribute('aria-current', 'page')
   // Where the data is saved shows once, in the top bar; the page's own badge is only for narrow screens.
   await expect(page.getByRole('banner', { name: 'トップバー' })).toContainText('このブラウザーに保存')
   await expect(page.getByRole('main').getByText('このブラウザーに保存', { exact: true })).toBeHidden()

@@ -16,20 +16,21 @@
   },
   "start": {
     "title": "Démarrer en 3 étapes",
-    "follow": {
-      "title": "Suivre des packs officiels",
-      "text": "Suivez des packs officiels comme Go ou Kotlin : ils s’ajoutent à vos packs et vous pouvez vous entraîner tout de suite.",
-      "action": "Packs officiels"
+    "practice": {
+      "title": "Commencer avec un pack officiel",
+      "text": "Ouvrez « S’entraîner » et choisissez un pack officiel : il est suivi et sa première liste démarre aussitôt.",
+      "action": "S’entraîner"
     },
-    "create": {
-      "title": "Créer votre pack",
-      "text": "Choisissez des listes de mots existantes et regroupez-les dans un pack. Une liste de mots se crée seule, et peut aussi être importée depuis un fichier CSV.",
-      "action": "Créer un pack"
+    "add": {
+      "title": "Ajouter des packs",
+      "text": "Suivez d’autres packs officiels ou créez un pack avec vos propres listes de mots. Une liste peut aussi être importée depuis un fichier CSV.",
+      "catalog": "Packs officiels",
+      "create": "Créer un pack"
     },
     "review": {
       "title": "Suivre vos résultats",
-      "text": "Une fois la liste terminée, votre résultat est enregistré automatiquement : vous pouvez consulter votre record personnel et l’évolution de votre temps.",
-      "action": "Meilleurs résultats"
+      "text": "Une fois la liste terminée, votre résultat est enregistré automatiquement. Retrouvez vos entraînements, du plus récent au plus ancien ; vos records sont dans « Meilleurs résultats ».",
+      "action": "Historique"
     }
   },
   "legend": {
@@ -196,8 +197,8 @@
       "p2": "La suppression d’une liste supprime aussi son historique d’entraînement."
     },
     "notes": {
-      "p1": "Les deux emplacements conservent leurs données séparément, et rien n’est transféré automatiquement lors de la connexion.",
-      "p2": "Les données d’une version antérieure (v0.1.x) peuvent être ajoutées à l’emplacement actuel avec le bouton de migration de l’<home>Accueil</home>.",
+      "p1": "Les deux emplacements conservent leurs données séparément, et la connexion seule ne transfère rien.",
+      "p2": "Lors de la connexion, Typle propose d’ajouter les données de ce navigateur à votre compte. Si vous choisissez « Plus tard », vous pourrez le faire dans « Paramètres », « Général ». Aucune des deux copies n’est supprimée.",
       "p3": "Si l’enregistrement échoue parce que des modifications ont été faites dans plusieurs fenêtres en même temps, chargez les données les plus récentes puis réessayez."
     }
   },

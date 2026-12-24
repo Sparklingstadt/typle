@@ -4,7 +4,7 @@ import { useId } from "react"
 import { usePathname } from "next/navigation"
 import { useTranslations } from "next-intl"
 import { cn } from "@/lib/utils"
-import { helpNavigation, isCurrentPath, mainNavigation, type NavLink } from "./navigation"
+import { helpNavigation, isCurrentPath, mainNavigation, sections, type NavLink } from "./navigation"
 import { version } from "../../../package.json"
 
 // 32px rows on desktop keep the whole sidebar within a 1280×768 screen; the drawer keeps 40px touch targets.
@@ -16,14 +16,16 @@ const itemClass = (current: boolean) => cn(
 )
 
 function Item({ link, pathname, onNavigate }: { link: NavLink; pathname: string; onNavigate?: () => void }) {
-  const t = useTranslations("nav.links")
-  const current = !link.external && isCurrentPath(pathname, link.path)
+  const t = useTranslations("nav")
+  const onPage = !link.external && isCurrentPath(pathname, link.path)
+  // A row for several pages is marked on each of them, as the page itself only on the one it opens.
+  const current = onPage || (link.section !== undefined && sections[link.section].some(page => isCurrentPath(pathname, page.path)))
   const Icon = link.icon
-  const content = <><Icon aria-hidden="true" /><span className="min-w-0 truncate">{t(link.name)}</span></>
+  const content = <><Icon aria-hidden="true" /><span className="min-w-0 truncate">{link.section ? t(`sections.${link.section}`) : t(`links.${link.name}`)}</span></>
   return <li>
     {link.external
       ? <a href={link.path} className={itemClass(false)} onClick={onNavigate}>{content}</a>
-      : <Link href={link.path} className={itemClass(current)} onClick={onNavigate} aria-current={current ? "page" : undefined}>{content}</Link>}
+      : <Link href={link.path} className={itemClass(current)} onClick={onNavigate} aria-current={onPage ? "page" : current ? "true" : undefined}>{content}</Link>}
   </li>
 }
 
@@ -40,7 +42,7 @@ export default function NavList({ onNavigate }: { onNavigate?: () => void }) {
     <nav aria-label={t("mainNavigation")}>
       {mainNavigation.map((group, index) => {
         const labelId = `${id}-group-${index}`
-        return <div key={group.label ?? index} role={group.label ? "group" : undefined} aria-labelledby={group.label ? labelId : undefined}>
+        return <div key={group.label ?? index} className={!group.label && index > 0 ? "pt-4" : undefined} role={group.label ? "group" : undefined} aria-labelledby={group.label ? labelId : undefined}>
           {group.label && <GroupLabel id={labelId}>{t(`groups.${group.label}`)}</GroupLabel>}
           <ul className="grid gap-0.5">
             {group.links.map(link => <Item key={link.path} link={link} pathname={pathname} onNavigate={onNavigate} />)}

@@ -1,6 +1,6 @@
 # ログイン
 
-ログインは Better Auth（v1.7.28。v2.62.1 から。それまでは Auth.js）で、GitHub（OAuth App）・メールアドレスとパスワード（v2.73.0 から）・共有のデモアカウントの3つです（開発用の `local` が手元だけにあります）。Sparklingstadt ID（OpenID Connect）のログインは v2.72.0 で、FFPF ID のログインは v2.54.0 で、iPad・Mac のアプリのログイン（`/api/auth/token`・アプリのトークン）は v2.55.0 で、ID とパスワードのログインは v2.59.0 でなくしました。ログイン後のリクエストの扱いは [認証](./README.md#認証) を見てください。
+ログインは Better Auth（v1.7.28。v2.62.1 から。それまでは Auth.js）で、GitHub（OAuth App）・メールアドレスとパスワード（v2.76.0 から）・共有のデモアカウントの3つです（開発用の `local` が手元だけにあります）。Sparklingstadt ID（OpenID Connect）のログインは v2.72.0 で、FFPF ID のログインは v2.54.0 で、iPad・Mac のアプリのログイン（`/api/auth/token`・アプリのトークン）は v2.55.0 で、ID とパスワードのログインは v2.59.0 でなくしました。ログイン後のリクエストの扱いは [認証](./README.md#認証) を見てください。
 
 ## Better Auth の経路（`/api/auth/*`）
 

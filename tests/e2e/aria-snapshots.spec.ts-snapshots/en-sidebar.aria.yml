@@ -10,11 +10,8 @@
         - link "Practice":
           - /url: /play
       - listitem:
-        - link "Practice history":
+        - link "Records":
           - /url: /records
-      - listitem:
-        - link "Best records":
-          - /url: /rankings
   - group "Word lists":
     - paragraph: Word lists
     - list:
@@ -22,23 +19,12 @@
         - link "Word packs":
           - /url: /edit
       - listitem:
+        - link "Official packs":
+          - /url: /packs/catalog
+      - listitem:
         - link "Browse words":
           - /url: /words
-      - listitem:
-        - link "Create a pack":
-          - /url: /packs/create
-  - group "Settings":
-    - paragraph: Settings
-    - list:
-      - listitem:
-        - link "General":
-          - /url: /settings
-      - listitem:
-        - link "Input":
-          - /url: /input
-      - listitem:
-        - link "Interests":
-          - /url: /interests
-      - listitem:
-        - link "Devices":
-          - /url: /devices
+  - list:
+    - listitem:
+      - link "Settings":
+        - /url: /settings
