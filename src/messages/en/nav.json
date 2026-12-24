@@ -8,7 +8,10 @@
   "menu": "Menu",
   "groups": {
     "practice": "Practice",
-    "wordLists": "Word lists",
+    "wordLists": "Word lists"
+  },
+  "sections": {
+    "records": "Records",
     "settings": "Settings"
   },
   "links": {

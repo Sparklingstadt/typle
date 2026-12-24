@@ -8,7 +8,10 @@
   "menu": "メニュー",
   "groups": {
     "practice": "練習",
-    "wordLists": "単語リスト",
+    "wordLists": "単語リスト"
+  },
+  "sections": {
+    "records": "記録",
     "settings": "設定"
   },
   "links": {

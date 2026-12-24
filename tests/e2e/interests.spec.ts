@@ -15,9 +15,14 @@ async function clearInterests(page: Page) {
 async function choose(page: Page, accountId?: string) {
   await skipWelcome(page, accountId)
   await page.goto('/home')
-  await page.getByRole('navigation', { name: 'メインナビゲーション' }).getByRole('link', { name: '関心', exact: true }).click()
+  const sidebar = page.getByRole('navigation', { name: 'メインナビゲーション' }).getByRole('link', { name: '設定', exact: true })
+  await sidebar.click()
+  await expect(sidebar).toHaveAttribute('aria-current', 'page')
+  await page.getByRole('navigation', { name: '設定', exact: true }).getByRole('link', { name: '関心', exact: true }).click()
   await expect(page).toHaveURL(/\/interests$/)
   await expect(page.getByRole('heading', { name: '関心', level: 1 })).toBeVisible()
+  // The sidebar's row stays marked on the other pages of the settings.
+  await expect(sidebar).toHaveAttribute('aria-current', 'true')
   await clearInterests(page)
   await expect(page.getByRole('button', { name: '中国語', exact: true })).toHaveCount(0)
   const language = page.getByRole('button', { name: '語学', exact: true })

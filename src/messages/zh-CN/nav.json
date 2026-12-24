@@ -8,7 +8,10 @@
   "menu": "菜单",
   "groups": {
     "practice": "练习",
-    "wordLists": "单词列表",
+    "wordLists": "单词列表"
+  },
+  "sections": {
+    "records": "记录",
     "settings": "设置"
   },
   "links": {

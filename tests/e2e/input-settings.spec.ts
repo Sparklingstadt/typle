@@ -15,7 +15,8 @@ test('simple special-character input lets plain letters stand for accented ones 
   await expect(input).toHaveValue('d')
 
   await page.goto('/home')
-  await page.getByRole('navigation', { name: 'メインナビゲーション' }).getByRole('link', { name: '入力' }).click()
+  await page.getByRole('navigation', { name: 'メインナビゲーション' }).getByRole('link', { name: '設定', exact: true }).click()
+  await page.getByRole('navigation', { name: '設定', exact: true }).getByRole('link', { name: '入力', exact: true }).click()
   await expect(page).toHaveURL(/\/input$/)
   await expect(page.getByRole('heading', { level: 1, name: '入力' })).toBeVisible()
   const toggle = page.getByRole('switch', { name: '特殊文字の簡易入力を使う' })

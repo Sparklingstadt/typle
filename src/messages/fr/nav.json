@@ -8,7 +8,10 @@
   "menu": "Menu",
   "groups": {
     "practice": "Entraînement",
-    "wordLists": "Listes de mots",
+    "wordLists": "Listes de mots"
+  },
+  "sections": {
+    "records": "Résultats",
     "settings": "Paramètres"
   },
   "links": {

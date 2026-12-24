@@ -10,7 +10,7 @@ test('the display language switches the whole screen at once and is remembered',
   page.on('pageerror', error => errors.push(error.message))
   await page.emulateMedia({ colorScheme: 'dark' })
   await page.goto('/home')
-  await page.getByRole('navigation', { name: 'メインナビゲーション' }).getByRole('link', { name: '一般' }).click()
+  await page.getByRole('navigation', { name: 'メインナビゲーション' }).getByRole('link', { name: '設定', exact: true }).click()
   await expect(page).toHaveURL(/\/settings$/)
   await expect(page.getByRole('heading', { level: 1, name: '一般' })).toBeVisible()
   const languages = page.getByRole('group', { name: '表示言語' })
@@ -21,7 +21,7 @@ test('the display language switches the whole screen at once and is remembered',
   await expect(page.getByRole('heading', { level: 1, name: 'General' })).toBeVisible()
   await expect(page.getByRole('status')).toHaveText('The display language is now English.')
   await expect(page.locator('html')).toHaveAttribute('lang', 'en')
-  await expect(page.getByRole('navigation', { name: 'Main navigation' }).getByRole('link', { name: 'Practice history' })).toBeVisible()
+  await expect(page.getByRole('navigation', { name: 'Main navigation' }).getByRole('link', { name: 'Records', exact: true })).toBeVisible()
   // Changing the language re-renders <html>; the theme class added before the first paint must survive it.
   await expect(page.locator('html')).toHaveClass(/\bdark\b/)
   await expect(page).toHaveTitle('General | Typle')
