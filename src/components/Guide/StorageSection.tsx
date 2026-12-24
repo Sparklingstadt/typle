@@ -2,7 +2,7 @@ import { Cloud, HardDrive, TriangleAlert } from "lucide-react"
 import { GuideSection, Points, useGuideText } from "@/components/Guide/GuideParts"
 
 export default function StorageSection() {
-  const { t, rich } = useGuideText()
+  const { t } = useGuideText()
   return <GuideSection id="storage" icon={HardDrive} title={t("contents.storage")} lead={t("storage.lead")}>
     <div className="grid gap-3 sm:grid-cols-2">
       {([
@@ -31,7 +31,7 @@ export default function StorageSection() {
     </div>
     <Points>
       <li>{t("storage.notes.p1")}</li>
-      <li>{rich("storage.notes.p2")}</li>
+      <li>{t("storage.notes.p2")}</li>
       <li>{t("storage.notes.p3")}</li>
     </Points>
   </GuideSection>

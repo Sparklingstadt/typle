@@ -36,5 +36,15 @@
       "input": "jianpan",
       "meaning": "键盘"
     }
+  },
+  "importBrowser": {
+    "title": "可以将登录前的数据导入账号",
+    "counts": "此浏览器中的数据：{packs} 个包、{records} 条练习记录、{devices} 台设备",
+    "description": "数据会添加到账号中。账号中已有的内容不会被删除，浏览器中的数据也会保留。之后也可以在“设置”的“通用”中导入。",
+    "action": "导入账号",
+    "importing": "正在导入…",
+    "later": "稍后",
+    "done": "已将浏览器中的数据导入账号。",
+    "failed": "无法导入，请重试。"
   }
 }

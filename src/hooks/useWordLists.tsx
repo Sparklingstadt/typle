@@ -9,11 +9,12 @@ import { GUEST_ACCOUNT_ID } from '@/lib/storage/guestAccount'
 import { workspaceStore } from '@/lib/storage'
 
 import type { PracticeDevice } from '@/lib/devices'
+import { importGuest } from '@/lib/guestImport'
 import { removeRecord, type PracticeRecord } from '@/lib/records'
 import { type SavedWordList } from '@/lib/wordLists'
 import { initialLibrary, type Library, type WordPack } from '@/lib/wordPacks'
 import { createWorkspaceSession, type WorkspaceSession } from '@/lib/workspaceSession'
-import { WorkspaceError } from '@/lib/workspaceStore'
+import { WorkspaceError, type WorkspaceState } from '@/lib/workspaceStore'
 
 export type RecordSave = (listId: string, record: PracticeRecord) => Promise<boolean>
 // The error is kept as caught and turned into text while rendering, so it follows a change of language.
@@ -124,6 +125,8 @@ function useWorkspace() {
      */
     updateLibrary: (change: (current: Library) => Library, useDefaults?: boolean, before?: () => Promise<unknown>) =>
       save(async current => { await before?.(); return current.updateLibrary(change, useDefaults) }),
+    /** Adds the data this browser saved without a login to the account; see importGuest. */
+    importGuest: (guest: WorkspaceState) => save(current => current.save(previous => importGuest(previous, guest))),
     ready: loaded, error, errorKey, saving,
   }
 }

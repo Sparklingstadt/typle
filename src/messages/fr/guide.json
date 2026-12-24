@@ -197,8 +197,8 @@
       "p2": "La suppression d’une liste supprime aussi son historique d’entraînement."
     },
     "notes": {
-      "p1": "Les deux emplacements conservent leurs données séparément, et rien n’est transféré automatiquement lors de la connexion.",
-      "p2": "Les données d’une version antérieure (v0.1.x) peuvent être ajoutées à l’emplacement actuel avec le bouton de migration de l’<home>Accueil</home>.",
+      "p1": "Les deux emplacements conservent leurs données séparément, et la connexion seule ne transfère rien.",
+      "p2": "Lors de la connexion, Typle propose d’ajouter les données de ce navigateur à votre compte. Si vous choisissez « Plus tard », vous pourrez le faire dans « Paramètres », « Général ». Aucune des deux copies n’est supprimée.",
       "p3": "Si l’enregistrement échoue parce que des modifications ont été faites dans plusieurs fenêtres en même temps, chargez les données les plus récentes puis réessayez."
     }
   },

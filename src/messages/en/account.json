@@ -36,5 +36,15 @@
       "input": "keyboard",
       "meaning": "Ten fingers, one rhythm"
     }
+  },
+  "importBrowser": {
+    "title": "Add the data from before you signed in to your account",
+    "counts": "In this browser: {packs, plural, one {# pack} other {# packs}}, {records, plural, one {# practice record} other {# practice records}}, {devices, plural, one {# device} other {# devices}}",
+    "description": "It is added to your account’s data. Nothing in your account is removed, and the data in this browser stays too. You can also do this later under “Settings”, “General”.",
+    "action": "Add to my account",
+    "importing": "Adding…",
+    "later": "Later",
+    "done": "The data in this browser was added to your account.",
+    "failed": "Could not add the data. Please try again."
   }
 }

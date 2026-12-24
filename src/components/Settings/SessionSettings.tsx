@@ -8,9 +8,7 @@ import { AlertDialog, AlertDialogTrigger, AlertDialogContent, AlertDialogHeader,
   AlertDialogAction } from '@/components/ui/alert-dialog'
 import { signOutEverywhere, useSession } from '@/lib/session'
 import { IconTile } from '@/components/ui/icon-tile'
-
-/** The shared demo account's ID, as src/server/demoLogin.ts makes it. */
-const DEMO_ACCOUNT_ID = 'demo:shared'
+import { DEMO_ACCOUNT_ID } from '@/lib/demoAccount'
 
 // Signing out of every device, for an account signed in to the cloud: shown only then, as a guest has no session.
 export default function SessionSettings() {

@@ -6,6 +6,7 @@ import Sidebar from "@/components/Sidebar/Sidebar";
 import Navbar from "@/components/Navbar/Navbar";
 import WebAnalytics from "@/components/WebAnalytics";
 import AuthProvider from "@/components/AuthProvider";
+import GuestImport from "@/components/GuestImport";
 import { WorkspaceProvider } from "@/hooks/useWordLists";
 import { THEME_BOOTSTRAP_SCRIPT } from "@/lib/theme/bootstrap";
 import { openGraphLocales } from "@/i18n/config";
@@ -72,6 +73,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
       <div className="flex min-h-[calc(100dvh-3.5rem)]">
         <Sidebar />
         <div id="main-content" tabIndex={-1} className="min-w-0 flex-1 outline-none">
+          <GuestImport />
           { children }
         </div>
       </div>

@@ -197,8 +197,8 @@
       "p2": "Deleting a list also deletes its practice history."
     },
     "notes": {
-      "p1": "The two storage locations keep their data separately, and nothing is moved automatically when you sign in.",
-      "p2": "Data from an earlier version (v0.1.x) can be added to the current storage location with the migration button on <home>Home</home>.",
+      "p1": "The two storage locations keep their data separately, and signing in alone moves nothing.",
+      "p2": "When you sign in, Typle offers to add this browser’s data to your account. If you choose “Later”, you can still do it under “Settings”, “General”. Neither copy is deleted.",
       "p3": "If saving fails because changes were made in several windows at once, load the latest data and try again."
     }
   },
