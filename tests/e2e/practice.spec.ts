@@ -192,7 +192,7 @@ test('Tailwind editor remains accessible and fits mobile and desktop', async ({ 
     await expect(page.getByRole('textbox', { name: '表示する単語 1', exact: true })).toBeFocused()
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true)
     if (width < 1280) await page.getByRole('button', { name: 'メニューを開く' }).click()
-    await expect(page.getByRole('navigation', { name: 'メインナビゲーション' }).getByRole('link', { name: 'パックを作成', exact: true })).toHaveAttribute('href', '/packs/create')
+    await expect(page.getByRole('navigation', { name: 'メインナビゲーション' }).getByRole('link', { name: '公式パック', exact: true })).toHaveAttribute('href', '/packs/catalog')
     if (width < 1280) await page.keyboard.press('Escape')
     await page.screenshot({ path: `test-results/tailwind-editor-${width}.png`, fullPage: true })
   }
