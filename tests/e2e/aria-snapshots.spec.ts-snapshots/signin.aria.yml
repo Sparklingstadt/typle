@@ -1,0 +1,16 @@
+- main:
+  - heading "ログイン" [level=1]
+  - text: メールアドレス
+  - textbox "メールアドレス"
+  - text: パスワード
+  - textbox "パスワード"
+  - button "ログイン"
+  - paragraph:
+    - link "新規登録":
+      - /url: /signup
+    - link "パスワードを忘れた":
+      - /url: /forgot-password
+  - button "GitHubでログイン"
+  - paragraph: ログインに使ったアカウントごとに、リストと練習記録が保存されます。次からも同じ方法でログインしてください。
+  - button "デモアカウントで試す"
+  - paragraph: アカウントがなくても試せます。見学に来た方みんなで使う共有のアカウントなので、入力した内容はほかの人にも見えます。毎日 4:00（日本時間）に元に戻ります。

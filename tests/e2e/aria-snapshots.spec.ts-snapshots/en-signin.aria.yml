@@ -1,4 +1,16 @@
 - main:
   - heading "Sign in" [level=1]
+  - text: Email address
+  - textbox "Email address"
+  - text: Password
+  - textbox "Password"
+  - button "Sign in"
+  - paragraph:
+    - link "Create an account":
+      - /url: /signup
+    - link "Forgot your password?":
+      - /url: /forgot-password
   - button "Sign in with GitHub"
+  - paragraph: Your lists and practice records are saved to the account you sign in with. Next time, sign in the same way.
   - button "Try the demo account"
+  - paragraph: Try it without an account. The demo account is shared by every visitor, so what you enter is visible to others. It is reset every day at 4:00 (Japan time).

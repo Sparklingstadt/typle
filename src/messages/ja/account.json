@@ -14,6 +14,7 @@
   "signedInWithFfpf": "FFPF IDでログイン中",
   "signedInWithSid": "Sparklingstadt IDでログイン中",
   "signedInWithPassword": "IDでログイン中",
+  "signedInWithEmail": "メールアドレスでログイン中",
   "manageDevices": "端末を管理",
   "signOut": "ログアウト",
   "signOutFailed": "ログアウトできませんでした。もう一度お試しください。",

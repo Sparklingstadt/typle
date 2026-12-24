@@ -14,6 +14,7 @@
   "signedInWithFfpf": "已透過 FFPF ID 登入",
   "signedInWithSid": "已透過 Sparklingstadt ID 登入",
   "signedInWithPassword": "已使用 ID 登入",
+  "signedInWithEmail": "已使用電子郵件地址登入",
   "manageDevices": "管理裝置",
   "signOut": "登出",
   "signOutFailed": "無法登出。請再試一次。",

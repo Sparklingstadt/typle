@@ -1,0 +1,13 @@
+- main:
+  - heading "新規登録" [level=1]
+  - paragraph: メールアドレスとパスワードで Typle のアカウントを作ります。
+  - text: メールアドレス
+  - textbox "メールアドレス"
+  - paragraph: 確認のメールを送ります。
+  - text: パスワード
+  - textbox "パスワード"
+  - paragraph: 10〜128文字
+  - button "登録する"
+  - paragraph:
+    - link "登録済みの方はログイン":
+      - /url: /signin

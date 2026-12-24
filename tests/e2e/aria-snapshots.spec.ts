@@ -37,18 +37,14 @@ async function matchAriaFile(locator: Locator, name: string) {
   writeFileSync(path.join(path.dirname(test.info().file), 'aria-snapshots.spec.ts-snapshots', name), tree + '\n')
 }
 
-test('the sign-in page has only the GitHub and demo buttons', async ({ page }) => {
+test('the sign-in page offers an address and a password first, then GitHub and the demo account', async ({ page }) => {
   await page.goto('/signin')
-  await expect(page.getByRole('main')).toMatchAriaSnapshot(`
-    - main:
-      - heading "ログイン" [level=1]
-      - button "GitHubでログイン"
-      - button "デモアカウントで試す"
-  `)
-  await expect(page.getByRole('main').getByRole('button')).toHaveCount(2)
-  // No ID or password, and no links to sign up or to recover either.
-  await expect(page.getByRole('textbox')).toHaveCount(0)
-  await expect(page.getByRole('main').getByRole('link')).toHaveCount(0)
+  await matchAriaFile(page.getByRole('main'), 'signin.aria.yml')
+})
+
+test('the sign-up form keeps its fields and their hints', async ({ page }) => {
+  await page.goto('/signup')
+  await matchAriaFile(page.getByRole('main'), 'signup.aria.yml')
 })
 
 test('the guide keeps its table of contents', async ({ page }) => {

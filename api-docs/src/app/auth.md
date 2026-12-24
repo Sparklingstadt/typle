@@ -1,6 +1,6 @@
 # ログイン
 
-ログインは Better Auth（v1.7.28。v2.62.1 から。それまでは Auth.js）で、GitHub（OAuth App）と共有のデモアカウントの2つです（開発用の `local` が手元だけにあります）。Sparklingstadt ID（OpenID Connect）のログインは v2.72.0 で、FFPF ID のログインは v2.54.0 で、iPad・Mac のアプリのログイン（`/api/auth/token`・アプリのトークン）は v2.55.0 で、ID とパスワードのログインは v2.59.0 でなくしました。ログイン後のリクエストの扱いは [認証](./README.md#認証) を見てください。
+ログインは Better Auth（v1.7.28。v2.62.1 から。それまでは Auth.js）で、GitHub（OAuth App）・メールアドレスとパスワード（v2.76.0 から）・共有のデモアカウントの3つです（開発用の `local` が手元だけにあります）。Sparklingstadt ID（OpenID Connect）のログインは v2.72.0 で、FFPF ID のログインは v2.54.0 で、iPad・Mac のアプリのログイン（`/api/auth/token`・アプリのトークン）は v2.55.0 で、ID とパスワードのログインは v2.59.0 でなくしました。ログイン後のリクエストの扱いは [認証](./README.md#認証) を見てください。
 
 ## Better Auth の経路（`/api/auth/*`）
 
@@ -11,11 +11,18 @@
 | `GET /api/auth/get-session` | セッション。ログインしていなければ `null`、していれば `{ "session": { … }, "user": { "id": "github:123", "name": "…", "image": "https://…", … } }` |
 | `POST /api/auth/sign-in/social` | ログインを始める。`Origin` が `AUTH_URL` のオリジンの JSON の POST で、本文は `{ "provider": "github", "callbackURL": "/home", "errorCallbackURL": "/signin" }`。答えは `{ "url": "<認可ページ>", "redirect": true }`（GitHub の認可ページ） |
 | `GET /api/auth/callback/github` | ログインから戻る先（Auth.js のときと同じ URL） |
+| `POST /api/auth/sign-up/email` | 登録。本文は `{ "name": "", "email": "…", "password": "…", "callbackURL": "/home" }`（`callbackURL` は確認のあとに戻るページ。`name` は使いません）。答えは、アドレスにアカウントがあってもなくても `{ "status": true }`。確認のメールを送る |
+| `POST /api/auth/confirm-email` | 確認のリンク（`/verified#token=…`、24時間有効）のトークンでアドレスを確認し、ログインする。本文は `{ "token": "…", "password": "…" }`（`password` は省ける）。答えの `status` は、登録したブラウザーかパスワードが正しいとき `signedIn`、パスワードが要るとき `password`、確認済みのとき `confirmed`。違うパスワードは `401`、使えないトークンは `400`（`code` は `INVALID_TOKEN`） |
+| `POST /api/auth/send-verification-email` | 確認のメールを送り直す。本文は `{ "email": "…", "callbackURL": "/home" }` |
+| `POST /api/auth/sign-in/email` | ログイン。本文は `{ "email": "…", "password": "…" }`。違えば（失敗が続いて止めているときも）`401`、正しいが確認前なら `403`（`code` は `EMAIL_NOT_VERIFIED`） |
+| `POST /api/auth/request-password-reset` | 再設定のリンク（30分有効、1回だけ）をメールで送る。本文は `{ "email": "…" }`。答えはアカウントの有無によらず `{ "status": true }` |
+| `POST /api/auth/reset-password` | 新しいパスワードを設定し、すべてのセッションを消す。本文は `{ "token": "…", "newPassword": "…" }`。使えないトークンは `400`（`code` は `INVALID_TOKEN`） |
 | `POST /api/auth/sign-in/local` | 開発用のログイン（手元だけ。本番は 404） |
 | `POST /api/auth/sign-out` | ログアウト（この端末のセッションを消す） |
 
 - ログインの Cookie は `__Secure-better-auth.session_token`（`AUTH_URL` が HTTPS のとき。HTTP なら `better-auth.session_token`）、`HttpOnly`・`SameSite=Lax`・`Path=/` で、署名した値です。セッションは DB（`typle_auth_sessions`）にあり、**ログインから30日で切れ、延長しません**。Cookie に最大300秒（5分）キャッシュするので、「すべての端末からログアウト」のあと、ほかの端末は最大5分ログインしたままに見えます。
-- アカウント ID（ユーザーの `id`）は `github:<GitHub のユーザー番号>`・`password:<小文字の UUID>`（v2.58.0 までの ID とパスワードのアカウント）・`sid:<Sparklingstadt ID の sub>`（v2.71.4 までのログイン。30日で切れるまで使えます）・`ffpf:…`（取り込んだ古いアカウント）です。開発用のログインは `github:0` です。
+- メールアドレスの6つの経路は、`RESEND_API_KEY` と `TYPLE_MAIL_FROM` があるときだけ答えます（ないときは 404）。パスワードは10〜128文字です。形の違うアドレスと `.invalid` のアドレスは `400`、登録とメールの回数が多すぎれば `429` です。
+- アカウント ID（ユーザーの `id`）は `github:<GitHub のユーザー番号>`・`email:<小文字の UUID>`・`password:<小文字の UUID>`（v2.58.0 までの ID とパスワードのアカウント）・`sid:<Sparklingstadt ID の sub>`（v2.71.4 までのログイン。30日で切れるまで使えます）・`ffpf:…`（取り込んだ古いアカウント）です。開発用のログインは `github:0` です。
 - 「すべての端末からログアウト」で消されたセッションは、キャッシュの切れたあと `get-session` が `null` を返します。
 
 ## `POST /api/account/signout-everywhere`

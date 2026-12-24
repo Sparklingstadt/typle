@@ -45,6 +45,21 @@ test('the development login is answered only when it is on', () => {
   assert.equal(authPathAllowed('POST', '/api/auth/sign-in/local', { localLogin: false }), false)
 })
 
+const EMAIL_PATHS = [['POST', '/sign-up/email'], ['POST', '/sign-in/email'], ['POST', '/send-verification-email'],
+  ['POST', '/confirm-email'], ['POST', '/request-password-reset'], ['POST', '/reset-password']]
+
+test('the email login is answered only while the app can send mail, and only on its six paths', () => {
+  for (const [method, path] of EMAIL_PATHS) {
+    assert.equal(authPathAllowed(method, `/api/auth${path}`, { localLogin: false, emailLogin: true }), true, path)
+    assert.equal(authPathAllowed(method === 'GET' ? 'POST' : 'GET', `/api/auth${path}`, { localLogin: false, emailLogin: true }), false, path)
+    assert.equal(authPathAllowed(method, `/api/auth${path}`, { localLogin: true, demoLogin: true }), false, path)
+  }
+  for (const [method, path] of [['GET', '/reset-password/token'], ['GET', '/verify-email'], ['POST', '/change-password'], ['POST', '/change-email'],
+    ['POST', '/verify-password'], ['GET', '/list-sessions'], ['POST', '/update-user']]) {
+    assert.equal(authPathAllowed(method, `/api/auth${path}`, { localLogin: true, demoLogin: true, emailLogin: true }), false, path)
+  }
+})
+
 test('the demo login is answered only while it is on, and only by POST', () => {
   assert.equal(authPathAllowed('POST', '/api/auth/sign-in/demo', { localLogin: false, demoLogin: true }), true)
   assert.equal(authPathAllowed('GET', '/api/auth/sign-in/demo', { localLogin: false, demoLogin: true }), false)
@@ -53,33 +68,7 @@ test('the demo login is answered only while it is on, and only by POST', () => {
   assert.deepEqual(LOCAL_USER, { id: 'github:0', name: 'ローカル練習用', image: '' })
 })
 
-// The instance is built from the environment (which providers, whether the development login is on), so each of these
-// runs it in a process of its own: script runs after `auth` is loaded, with origin, cookiesOf and report() at hand.
-const databaseUrl = process.env.TYPLE_TEST_DATABASE_URL
-const database = { skip: databaseUrl ? false : 'TYPLE_TEST_DATABASE_URL is not set' }
-function runAuth(env, script, prelude = '') {
-  const { spawnSync } = require('node:child_process')
-  const path = require('node:path')
-  const source = `
-    require('./tests/register.cjs')
-    const origin = 'http://127.0.0.1:3101'
-    ${prelude}
-    const { auth } = require('./src/server/betterAuth.ts')
-    const cookiesOf = response => response.headers.getSetCookie().map(cookie => cookie.split(';')[0]).join('; ')
-    const report = value => console.log(JSON.stringify(value))
-    ;(async () => {
-      try { ${script} } finally { await require('./src/server/database.ts').prisma().$disconnect() }
-    })().catch(error => { console.error(error); process.exit(1) })
-  `
-  const childEnv = { ...process.env, DATABASE_URL: databaseUrl, BETTER_AUTH_SECRET: 'better-auth-test-secret-0123456789abcdef',
-    AUTH_URL: 'http://127.0.0.1:3101', ...env }
-  for (const name of ['AUTH_GITHUB_ID', 'LOCAL_DEVELOPMENT_LOGIN', 'VERCEL', 'NEXT_PHASE']) {
-    if (!(name in env)) delete childEnv[name]
-  }
-  const run = spawnSync(process.execPath, ['-e', source], { cwd: path.join(__dirname, '..'), env: childEnv, encoding: 'utf8' })
-  assert.equal(run.status, 0, run.stderr)
-  return JSON.parse(run.stdout.trim().split('\n').at(-1))
-}
+const { runAuth, database } = require('./runAuth.cjs')
 
 // The whole GitHub login against a GitHub stubbed at fetch: the account keeps its address private, and no scope asks
 // for it, so GitHub gives none; Better Auth would refuse such a login (email_not_found) without the made-up address.

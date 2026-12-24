@@ -58,6 +58,14 @@ async function authResults(site, send) {
   `POST ${origin}/api/auth/sign-in/social for GitHub answers github.com/login/oauth/authorize with the production callback`,
   `HTTP ${response.status} ${body}`)
 
+  // The email login refuses an address that has no account. It answers 404 when RESEND_API_KEY or TYPLE_MAIL_FROM is missing.
+  const email = await send(`${origin}/api/auth/sign-in/email`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Origin: origin },
+    body: JSON.stringify({ email: 'check-production@example.com', password: 'not a password' }),
+  })
+  add(email.status === 401, `POST ${origin}/api/auth/sign-in/email with an unknown address answers 401`, `HTTP ${email.status}`)
+
   // The development login is off in production.
   const local = await send(`${origin}/api/auth/sign-in/local`, { method: 'POST', headers: { 'Content-Type': 'application/json', Origin: origin }, body: '{}' })
   add(local.status === 404, `POST ${origin}/api/auth/sign-in/local answers 404 (the development login is off)`, `HTTP ${local.status}`)

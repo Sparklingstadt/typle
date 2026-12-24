@@ -14,6 +14,7 @@
   "signedInWithFfpf": "Вход выполнен через FFPF ID",
   "signedInWithSid": "Вход выполнен через Sparklingstadt ID",
   "signedInWithPassword": "Вход по ID",
+  "signedInWithEmail": "Вход по адресу почты",
   "manageDevices": "Управление устройствами",
   "signOut": "Выйти",
   "signOutFailed": "Не удалось выйти. Повторите попытку.",

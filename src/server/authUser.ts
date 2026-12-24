@@ -1,6 +1,6 @@
 /**
- * The address Better Auth's user table needs for an account. typle-r keeps no real addresses (it sends no mail), so each
- * account gets a made-up one from its ID; `.invalid` is a name that can never be delivered to, and the IDs differ per
+ * The address Better Auth's user table needs for an account. Only the email login (src/server/emailLogin.ts) has real
+ * addresses; every other account gets a made-up one from its ID; `.invalid` is a name that can never be delivered to, and the IDs differ per
  * account, so Better Auth never sees two users with one address.
  */
 export function accountEmail(accountId: string): string {
