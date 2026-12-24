@@ -16,20 +16,21 @@
   },
   "start": {
     "title": "Démarrer en 3 étapes",
-    "follow": {
-      "title": "Suivre des packs officiels",
-      "text": "Suivez des packs officiels comme Go ou Kotlin : ils s’ajoutent à vos packs et vous pouvez vous entraîner tout de suite.",
-      "action": "Packs officiels"
+    "practice": {
+      "title": "Commencer avec un pack officiel",
+      "text": "Ouvrez « S’entraîner » et choisissez un pack officiel : il est suivi et sa première liste démarre aussitôt.",
+      "action": "S’entraîner"
     },
-    "create": {
-      "title": "Créer votre pack",
-      "text": "Choisissez des listes de mots existantes et regroupez-les dans un pack. Une liste de mots se crée seule, et peut aussi être importée depuis un fichier CSV.",
-      "action": "Créer un pack"
+    "add": {
+      "title": "Ajouter des packs",
+      "text": "Suivez d’autres packs officiels ou créez un pack avec vos propres listes de mots. Une liste peut aussi être importée depuis un fichier CSV.",
+      "catalog": "Packs officiels",
+      "create": "Créer un pack"
     },
     "review": {
       "title": "Suivre vos résultats",
-      "text": "Une fois la liste terminée, votre résultat est enregistré automatiquement : vous pouvez consulter votre record personnel et l’évolution de votre temps.",
-      "action": "Meilleurs résultats"
+      "text": "Une fois la liste terminée, votre résultat est enregistré automatiquement. Retrouvez vos entraînements, du plus récent au plus ancien ; vos records sont dans « Meilleurs résultats ».",
+      "action": "Historique"
     }
   },
   "legend": {
