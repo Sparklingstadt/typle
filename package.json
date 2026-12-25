@@ -1,6 +1,6 @@
 {
   "name": "typle-r",
-  "version": "2.76.0",
+  "version": "2.76.1",
   "private": true,
   "scripts": {
     "dev": "next dev --hostname 127.0.0.1",
@@ -48,7 +48,7 @@
     "@formatjs/icu-messageformat-parser": "3.5.23",
     "@playwright/test": "^1.63.0",
     "@tailwindcss/postcss": "^4.3.3",
-    "@types/node": "^24.13.3",
+    "@types/node": "^26.6.12",
     "@types/pg": "^8.23.1",
     "@types/react": "^19.2.18",
     "@types/react-dom": "^19.2.7",
@@ -63,6 +63,6 @@
     "typescript7": "npm:typescript@^7.0.2"
   },
   "engines": {
-    "node": "24.x"
+    "node": "26.x"
   }
 }

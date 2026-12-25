@@ -9,7 +9,7 @@
 //   npm run verify            every check
 //   npm run verify -- --fast  without the end-to-end tests and the API documentation, for a quick look while working
 //
-// Needs the local PostgreSQL (docker compose --env-file .env.local up -d --wait) and Node.js 24. DATABASE_URL
+// Needs the local PostgreSQL (docker compose --env-file .env.local up -d --wait) and Node.js 26. DATABASE_URL
 // from .env.local (in the CI, from the environment) is migrated and used by the DB tests and the end-to-end tests, which add rows under random owners
 // and delete them afterwards. TYPLE_TEST_DATABASE_URL, when set, is used for the DB tests instead.
 const { spawnSync } = require('node:child_process')

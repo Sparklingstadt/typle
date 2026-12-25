@@ -12,7 +12,7 @@
 
 - [ ] 練習環境を[片付け](09-cleanup.md)まで終えている（費用が二重にかからないように）
 - [ ] [1. アカウントの準備](01-account.md)が済んでいて、`aws sts get-caller-identity --profile typle` が通る
-- [ ] Mac で Node.js 24・Docker Desktop・AWS CLI v2 が使える
+- [ ] Mac で Node.js 26・Docker Desktop・AWS CLI v2 が使える
 - [ ] `cd infra && npm ci` が済んでいる
 
 コマンドはどれも、リポジトリのルートか `infra/` で実行します（それぞれ書いてあります）。

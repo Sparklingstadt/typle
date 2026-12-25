@@ -4,7 +4,7 @@
 #   docker build --build-arg SITE_URL=https://typle.sparklingstadt.com -t typle-r .
 # SITE_URL is required: sitemap.xml, robots.txt and the page metadata are built with it.
 
-FROM node:24-slim AS build
+FROM node:26-slim AS build
 WORKDIR /src
 ARG SITE_URL
 RUN test -n "$SITE_URL" || (echo "Pass --build-arg SITE_URL=<https URL of the site>" >&2; exit 1)
@@ -15,7 +15,7 @@ RUN TYPLE_STANDALONE=1 SITE_URL="$SITE_URL" npm run build
 
 # The migration task's files. The Prisma CLI is a devDependency, which the standalone server leaves out, so it is
 # installed here on its own: the versions of package-lock.json and the db:migrate script of package.json.
-FROM node:24-slim AS migrate
+FROM node:26-slim AS migrate
 WORKDIR /migrate
 COPY package.json package-lock.json /src/
 RUN node -e " \
@@ -29,7 +29,7 @@ COPY prisma/schema.prisma ./prisma/
 COPY scripts/check-migrations.cjs ./scripts/
 COPY db/migrations ./db/migrations/
 
-FROM node:24-slim
+FROM node:26-slim
 WORKDIR /app
 ENV NODE_ENV=production HOSTNAME=0.0.0.0 PORT=3000
 COPY --from=build --chown=node:node /src/.next-production/standalone/ ./

@@ -48,7 +48,7 @@ Release の作成（`contents: write`）は release ジョブだけ、Vercel の
 `verify` が成功していないコミットは、main にマージも直接 push もできません。bypass はありません。
 入れてあるのはこの検査だけで、PR 必須・ブランチを最新にすること・force push と削除の禁止は、まだ入れていません。
 Actions が止まってマージできなくなったら、Settings → Rules でこの Ruleset を無効にします。
-本番ビルドのNode.jsは24系です。`package.json` の `engines` を `"24.x"` に固定しています（v2.6.5 から）。`">=24.0.0"` のような上限のない指定では、Vercel が新しいメジャー版（26系）を自動で選び、手元の verify（24系）と食い違うためです。
+本番ビルドのNode.jsは26系です（v2.76.1 から。それまでは24系）。`package.json` の `engines` を `"26.x"` に固定しています。`">=26.0.0"` のような上限のない指定では、Vercel が新しいメジャー版を自動で選び、手元の verify（26系）と食い違うためです。
 
 ## 毎回の開発
 
