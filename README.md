@@ -97,7 +97,7 @@
 
 ## 手元で動かす
 
-Node.js 24 と Docker Compose を使います。
+Node.js 26 と Docker Compose を使います。
 
 ```sh
 npm ci
