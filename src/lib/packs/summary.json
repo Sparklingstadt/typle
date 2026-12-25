@@ -7164,5 +7164,72 @@
     ]
    }
   ]
+ },
+ {
+  "catalogId": "pack-japanese-service-beginner",
+  "version": 1,
+  "pack": {
+   "id": "pack-japanese-service-beginner",
+   "name": "日本語：バイトの接客用語",
+   "category": "語学",
+   "tags": [
+    "日本語"
+   ],
+   "createdAt": "2026-12-25T00:00:00.000Z",
+   "origin": {
+    "catalogId": "pack-japanese-service-beginner",
+    "version": 1
+   }
+  },
+  "lists": [
+   {
+    "id": "japanese-service-beginner",
+    "name": "日本語：バイトの接客用語（初級）",
+    "levels": [
+     "初級"
+    ],
+    "records": [],
+    "createdAt": "2026-12-25T00:00:00.000Z",
+    "packId": "pack-japanese-service-beginner",
+    "wordCount": 40,
+    "sample": [
+     "どうぞ。",
+     "お気をつけて。",
+     "お下げします。"
+    ]
+   },
+   {
+    "id": "japanese-service-intermediate",
+    "name": "日本語：バイトの接客用語（中級）",
+    "levels": [
+     "中級"
+    ],
+    "records": [],
+    "createdAt": "2026-12-25T00:00:00.000Z",
+    "packId": "pack-japanese-service-beginner",
+    "wordCount": 40,
+    "sample": [
+     "すぐにお持ちいたします。",
+     "袋はお分けしますか？",
+     "袋はご利用ですか？"
+    ]
+   },
+   {
+    "id": "japanese-service-advanced",
+    "name": "日本語：バイトの接客用語（上級）",
+    "levels": [
+     "上級"
+    ],
+    "records": [],
+    "createdAt": "2026-12-25T00:00:00.000Z",
+    "packId": "pack-japanese-service-beginner",
+    "wordCount": 40,
+    "sample": [
+     "ご来店ありがとうございます。",
+     "本日のおすすめはこちらです。",
+     "よろしければご試着ください。"
+    ]
+   }
+  ]
  }
 ]
