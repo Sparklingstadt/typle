@@ -320,6 +320,9 @@ import list316 from './japanese-kanyouku-5.json'
 import list317 from './japanese-sentences-beginner.json'
 import list318 from './japanese-sentences-intermediate.json'
 import list319 from './japanese-sentences-advanced.json'
+import list320 from './japanese-service-beginner.json'
+import list321 from './japanese-service-intermediate.json'
+import list322 from './japanese-service-advanced.json'
 
 const commands: SavedWordList[] = [
   list0,
@@ -642,6 +645,9 @@ const commands: SavedWordList[] = [
   list317,
   list318,
   list319,
+  list320,
+  list321,
+  list322,
 ].map(list => ({
   ...list,
   words: list.words.map(word => {
