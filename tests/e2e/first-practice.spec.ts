@@ -77,11 +77,24 @@ test('a signed-in reader is not told to register', async ({ page, context }) => 
   } finally { await deleteWorkspace(accountId) }
 })
 
-test('the next steps fit a phone', async ({ page }) => {
-  await page.setViewportSize({ width: 390, height: 844 })
-  await seed(page, [list('Phone')])
-  await page.goto('/play')
-  await input(page).pressSequentially('a')
-  await expect(card(page)).toBeVisible()
-  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
-})
+// The practice card cuts off what is too wide, so the page never scrolls sideways: every line drawn is measured instead.
+// French and Russian have the longest texts.
+for (const locale of ['ja', 'fr', 'ru']) {
+  test(`the next steps fit a phone (${locale})`, async ({ page, context }) => {
+    await context.addCookies([{ name: 'NEXT_LOCALE', value: locale, url: origin }])
+    await page.setViewportSize({ width: 390, height: 844 })
+    await seed(page, [list('Phone')])
+    await page.goto('/play')
+    await expect(page.locator('html')).toHaveAttribute('lang', locale)
+    await expect(page.locator('main input:focus, main textarea:focus')).toHaveCount(1)
+    await page.keyboard.type('a')
+    const steps = page.locator('main nav', { has: page.locator('a[href="/packs/catalog"]') })
+    await expect(steps.getByRole('link')).toHaveCount(4)
+    expect(await steps.evaluate(nav => {
+      const range = document.createRange()
+      range.selectNodeContents(nav)
+      const box = nav.getBoundingClientRect()
+      return box.right <= innerWidth && [...range.getClientRects()].every(line => line.left >= box.left - 1 && line.right <= box.right + 1)
+    })).toBe(true)
+  })
+}
