@@ -19,7 +19,7 @@ async function choose(page: Page, accountId?: string) {
   await sidebar.click()
   await expect(sidebar).toHaveAttribute('aria-current', 'page')
   await page.getByRole('navigation', { name: '設定', exact: true }).getByRole('link', { name: '関心', exact: true }).click()
-  await expect(page).toHaveURL(/\/interests$/)
+  await expect(page).toHaveURL(/\/settings\/interests$/)
   await expect(page.getByRole('heading', { name: '関心', level: 1 })).toBeVisible()
   // The sidebar's row stays marked on the other pages of the settings.
   await expect(sidebar).toHaveAttribute('aria-current', 'true')
@@ -52,7 +52,7 @@ test('a guest picks interests, they survive a reload and split the catalog', asy
   await expect(matching.getByRole('heading', { name: 'Go構文', exact: true })).toHaveCount(0)
   await expect(others.getByRole('heading', { name: 'Go構文', exact: true })).toHaveCount(1)
   await page.getByRole('link', { name: '関心を変える', exact: true }).click()
-  await expect(page).toHaveURL(/\/interests$/)
+  await expect(page).toHaveURL(/\/settings\/interests$/)
 
   await language.click()
   await expect(language).toHaveAttribute('aria-pressed', 'false')
@@ -62,7 +62,7 @@ test('a guest picks interests, they survive a reload and split the catalog', asy
 })
 
 test('every interest is picked at first, so every official pack is listed and matches', async ({ page }) => {
-  await page.goto('/interests')
+  await page.goto('/settings/interests')
   for (const name of ['語学', 'プログラミング', '中国語', 'Go', 'Node.js', 'シェル', 'クラウド']) {
     await expect(page.getByRole('button', { name, exact: true })).toHaveAttribute('aria-pressed', 'true')
   }
@@ -75,7 +75,7 @@ test('every interest is picked at first, so every official pack is listed and ma
 })
 
 test('with no interests the catalog is not split', async ({ page }) => {
-  await page.goto('/interests')
+  await page.goto('/settings/interests')
   await clearInterests(page)
   await page.goto('/packs/catalog')
   await expect(page.locator('li[data-catalog-id]').first()).toBeVisible()
@@ -96,7 +96,7 @@ test('an account keeps its interests after a reload', async ({ page, context }) 
 })
 
 test('the interests screen lists the fitting official packs with switches, and 追加 follows those switched on', async ({ page }) => {
-  await page.goto('/interests')
+  await page.goto('/settings/interests')
   await clearInterests(page)
   await expect(page.getByText('関心を選ぶと、合う公式パックがここに並びます。')).toBeVisible()
   await page.getByRole('button', { name: '語学', exact: true }).click()
@@ -128,7 +128,7 @@ test('the interests screen lists the fitting official packs with switches, and �
   await expect(page.getByRole('button', { name, exact: true })).toBeVisible()
 
   // Switching a followed pack off and adding unfollows it, after asking.
-  await page.goto('/interests')
+  await page.goto('/settings/interests')
   await expect(toggle).toBeChecked()
   await toggle.click()
   await add.click()
@@ -142,7 +142,7 @@ test('the interests screen lists the fitting official packs with switches, and �
 })
 
 test('the checked packs are followed and unfollowed at once from the bar', async ({ page }) => {
-  await page.goto('/interests')
+  await page.goto('/settings/interests')
   await clearInterests(page)
   await page.getByRole('button', { name: '語学', exact: true }).click()
   const section = page.getByRole('region', { name: '関心に合う公式パック' })
@@ -174,7 +174,7 @@ test('the checked packs are followed and unfollowed at once from the bar', async
   await expect(page.locator('li[data-pack-id]')).toHaveCount(2)
 
   // With every pack checked, まとめて解除 unfollows only the followed ones, after asking.
-  await page.goto('/interests')
+  await page.goto('/settings/interests')
   await all.check()
   await expect(follow).toBeEnabled()
   await unfollow.click()

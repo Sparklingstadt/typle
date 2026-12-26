@@ -20,7 +20,7 @@ export default function PasswordForm() {
   if (status === 'loading') return <Skeleton className="h-52 max-w-sm" />
   if (!session || state === 'signedOut') return <div className="space-y-4">
     <p className="text-sm">{t('changePassword.signedOut')}</p>
-    <p><FormLink href={withReturnTo('/signin', '/password')}>{t('backToSignIn')}</FormLink></p>
+    <p><FormLink href={withReturnTo('/signin', '/settings/password')}>{t('backToSignIn')}</FormLink></p>
   </div>
   if (!isEmailAccount(session.user.id)) return <p className="text-sm">{t('changePassword.otherLogin')}</p>
 

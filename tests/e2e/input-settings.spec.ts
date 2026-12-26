@@ -17,7 +17,7 @@ test('simple special-character input lets plain letters stand for accented ones 
   await page.goto('/home')
   await page.getByRole('navigation', { name: 'メインナビゲーション' }).getByRole('link', { name: '設定', exact: true }).click()
   await page.getByRole('navigation', { name: '設定', exact: true }).getByRole('link', { name: '入力', exact: true }).click()
-  await expect(page).toHaveURL(/\/input$/)
+  await expect(page).toHaveURL(/\/settings\/input$/)
   await expect(page.getByRole('heading', { level: 1, name: '入力' })).toBeVisible()
   const toggle = page.getByRole('switch', { name: '特殊文字の簡易入力を使う' })
   await expect(toggle).not.toBeChecked()
@@ -42,7 +42,7 @@ test('ignoring case lets lower-case letters stand for capitals in practice', asy
   const lists = [{ id: 'names', name: 'Names', createdAt: '2026-09-01', words: [{ display: 'Ana', input: 'Ana', annotation: '' }], records: [] }]
   await page.addInitScript(([key, value]) => { if (!localStorage.getItem(key)) localStorage.setItem(key, value) }, [key, guestWorkspace(lists)])
 
-  await page.goto('/input')
+  await page.goto('/settings/input')
   const toggle = page.getByRole('switch', { name: '大文字・小文字を区別しない' })
   await expect(toggle).not.toBeChecked()
   await toggle.click()
@@ -69,7 +69,7 @@ test('simple input accepts Latin keystrokes for Cyrillic letters in practice', a
   await input.pressSequentially('sh')
   await expect(input).toHaveValue('')
 
-  await page.goto('/input')
+  await page.goto('/settings/input')
   await page.getByRole('switch', { name: '特殊文字の簡易入力を使う' }).click()
   await page.goto('/play')
   await input.pressSequentially('s')
