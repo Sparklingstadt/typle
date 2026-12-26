@@ -46,15 +46,15 @@ test('the development login is answered only when it is on', () => {
 })
 
 const EMAIL_PATHS = [['POST', '/sign-up/email'], ['POST', '/sign-in/email'], ['POST', '/send-verification-email'],
-  ['POST', '/confirm-email'], ['POST', '/request-password-reset'], ['POST', '/reset-password']]
+  ['POST', '/confirm-email'], ['POST', '/request-password-reset'], ['POST', '/reset-password'], ['POST', '/change-password']]
 
-test('the email login is answered only while the app can send mail, and only on its six paths', () => {
+test('the email login is answered only while the app can send mail, and only on its seven paths', () => {
   for (const [method, path] of EMAIL_PATHS) {
     assert.equal(authPathAllowed(method, `/api/auth${path}`, { localLogin: false, emailLogin: true }), true, path)
     assert.equal(authPathAllowed(method === 'GET' ? 'POST' : 'GET', `/api/auth${path}`, { localLogin: false, emailLogin: true }), false, path)
     assert.equal(authPathAllowed(method, `/api/auth${path}`, { localLogin: true, demoLogin: true }), false, path)
   }
-  for (const [method, path] of [['GET', '/reset-password/token'], ['GET', '/verify-email'], ['POST', '/change-password'], ['POST', '/change-email'],
+  for (const [method, path] of [['GET', '/reset-password/token'], ['GET', '/verify-email'], ['POST', '/change-email'],
     ['POST', '/verify-password'], ['GET', '/list-sessions'], ['POST', '/update-user']]) {
     assert.equal(authPathAllowed(method, `/api/auth${path}`, { localLogin: true, demoLogin: true, emailLogin: true }), false, path)
   }

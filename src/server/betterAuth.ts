@@ -74,7 +74,7 @@ export const auth = betterAuth({
   // people behind one address do not reach.
   rateLimit: { customRules: { '/sign-in/social': { window: 60, max: 100 }, '/sign-in/demo': { window: 60, max: 20 }, '/get-session': { window: 10, max: 1000 },
     '/sign-in/email': { window: 60, max: 30 }, '/sign-up/email': { window: 60, max: 30 }, '/send-verification-email': { window: 60, max: 30 }, '/confirm-email': { window: 60, max: 30 },
-    '/request-password-reset': { window: 60, max: 30 }, '/reset-password': { window: 60, max: 30 } } },
+    '/request-password-reset': { window: 60, max: 30 }, '/reset-password': { window: 60, max: 30 }, '/change-password': { window: 60, max: 30 } } },
   ...(emailLoginConfigured() ? emailLoginOptions({ db: prisma, origin, background }) : {}),
   socialProviders: githubConfigured() ? {
     github: {

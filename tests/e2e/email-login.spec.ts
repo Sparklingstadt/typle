@@ -5,8 +5,8 @@ import { origin, withDatabase } from './account'
 // The email login through the real screens: signing up, the mailed links, signing in and a forgotten password. The mails
 // go to the fake Resend (tests/e2e/fakeResend.cjs).
 
-const PASSWORD = 'first password 1'
-const NEW_PASSWORD = 'second password 2'
+const PASSWORD = 'first password 1!'
+const NEW_PASSWORD = 'second password 2!'
 
 let tag = ''
 let email = ''
@@ -63,7 +63,11 @@ test('signing up, opening the link, and signing in again finds the same lists', 
   await field(page, 'メールアドレス').fill(`  ${email.toUpperCase()} `)
   await field(page, 'パスワード').fill('short')
   await page.getByRole('button', { name: '登録する', exact: true }).click()
-  await expect(field(page, 'パスワード')).toHaveAccessibleDescription(/パスワードは10〜128文字にしてください。/)
+  await expect(field(page, 'パスワード')).toHaveAccessibleDescription(/パスワードは10〜128文字で、英字・数字・記号をそれぞれ1文字以上入れてください。/)
+  // Long enough, but without a symbol.
+  await field(page, 'パスワード').fill('password 1234')
+  await page.getByRole('button', { name: '登録する', exact: true }).click()
+  await expect(field(page, 'パスワード')).toHaveAttribute('aria-invalid', 'true')
   await field(page, 'パスワード').fill(PASSWORD)
   await page.getByRole('button', { name: '登録する', exact: true }).click()
   await expect(page.getByText(`${email} にメールを送りました。`)).toBeVisible()
@@ -154,6 +158,61 @@ test('a forgotten password is set anew with the link, which ends the other sessi
   await other.close()
 })
 
+test('the settings change the password, which ends the other sessions but not this one', async ({ page, browser }) => {
+  await signUp(page)
+  await page.goto((await links(1))[0])
+  await expect(accountMenu(page)).toBeVisible()
+  const other = await browser.newContext({ baseURL: origin, extraHTTPHeaders: headers })
+  const second = await other.newPage()
+  await signIn(second, PASSWORD)
+  await expect(accountMenu(second)).toBeVisible()
+
+  await page.goto('/settings')
+  const tabs = page.getByRole('main').getByRole('navigation', { name: '設定' })
+  await tabs.getByRole('link', { name: 'パスワード', exact: true }).click()
+  await expect(page).toHaveURL(/\/password$/)
+  await expect(page.getByRole('heading', { level: 1, name: 'パスワード' })).toBeVisible()
+  await expect(tabs.getByRole('link', { name: 'パスワード', exact: true })).toHaveAttribute('aria-current', 'page')
+  const submit = page.getByRole('button', { name: '変更する', exact: true })
+  await field(page, '新しいパスワード').fill('password 1234')
+  await submit.click()
+  await expect(field(page, '今のパスワード')).toHaveAccessibleDescription('今のパスワードを入力してください。')
+  await expect(field(page, '新しいパスワード')).toHaveAccessibleDescription(/英字・数字・記号をそれぞれ1文字以上入れてください。/)
+  await field(page, '今のパスワード').fill('wrong password 1!')
+  await field(page, '新しいパスワード').fill(NEW_PASSWORD)
+  await submit.click()
+  await expect(page.getByRole('alert').filter({ hasText: '今のパスワードが違うか' })).toBeVisible()
+  await field(page, '今のパスワード').fill(PASSWORD)
+  await submit.click()
+  await expect(page.getByText('パスワードを変更しました。')).toBeVisible()
+  await expect(field(page, '新しいパスワード')).toHaveValue('')
+
+  await expect.poll(async () => (await second.request.get('/api/auth/get-session')).json()).toBeNull()
+  expect(await (await page.request.get('/api/auth/get-session')).json()).not.toBeNull()
+  await signIn(second, NEW_PASSWORD)
+  await expect(accountMenu(second)).toBeVisible()
+  await other.close()
+
+  // Signed out behind the page's back, it leads to the sign-in.
+  await page.context().clearCookies()
+  await field(page, '今のパスワード').fill(NEW_PASSWORD)
+  await field(page, '新しいパスワード').fill(PASSWORD)
+  await submit.click()
+  await expect(page.getByText('パスワードを変更するには、ログインしてください。')).toBeVisible()
+  await expect(page.getByRole('link', { name: 'ログイン画面へ', exact: true })).toHaveAttribute('href', '/signin?returnTo=%2Fpassword')
+})
+
+test('without a password of Typle there is no password tab, and the page says why', async ({ page }) => {
+  await page.goto('/password')
+  await expect(page.getByText('パスワードを変更するには、ログインしてください。')).toBeVisible()
+  await expect(page.getByRole('main').getByRole('link', { name: 'パスワード', exact: true })).toHaveCount(0)
+  await page.goto('/signin?returnTo=%2Fpassword')
+  await page.getByRole('button', { name: 'デモアカウントで試す' }).click()
+  await expect(page.getByText('このアカウントには、Typle のパスワードがありません。')).toBeVisible()
+  await expect(page.getByRole('main').getByRole('link', { name: 'パスワード', exact: true })).toHaveCount(0)
+  await expect(field(page, '今のパスワード')).toHaveCount(0)
+})
+
 test('signing in before the address is confirmed offers to send the link again', async ({ page }) => {
   await signUp(page)
   await signIn(page, PASSWORD)
@@ -179,7 +238,7 @@ test('fields filled without an input event still sign in', async ({ page }) => {
 })
 
 test('the pages of the email login keep out of search results', async ({ request }) => {
-  for (const path of ['/signup', '/verified', '/forgot-password', '/reset-password']) {
+  for (const path of ['/signup', '/verified', '/forgot-password', '/reset-password', '/password']) {
     const response = await request.get(path)
     expect(response.status(), path).toBe(200)
     expect(await response.text(), path).toContain('<meta name="robots" content="noindex, follow"/>')

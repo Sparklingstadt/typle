@@ -1,9 +1,9 @@
 import { randomUUID } from 'node:crypto'
 import { BASE_ERROR_CODES, type BetterAuthOptions, type BetterAuthPlugin } from 'better-auth'
-import { APIError, createAuthEndpoint, createAuthMiddleware, formCsrfMiddleware, isAPIError } from 'better-auth/api'
+import { APIError, createAuthEndpoint, createAuthMiddleware, formCsrfMiddleware, getSessionFromCtx, isAPIError } from 'better-auth/api'
 import { expireCookie, setSessionCookie } from 'better-auth/cookies'
 import { verifyJWT } from 'better-auth/crypto'
-import { PASSWORD_MAX, PASSWORD_MIN, passwordProblem, realEmail } from '../lib/emailLogin'
+import { ACCOUNT_PREFIX, isEmailAccount, PASSWORD_MAX, PASSWORD_MIN, passwordProblem, realEmail } from '../lib/emailLogin'
 import { returnPath } from '../lib/returnPath'
 import type { Db } from './database'
 import { clearHits, clientIp, countHit, LIMITS, pruneLimits, undoHit, type Limit } from './limits'
@@ -14,14 +14,13 @@ import { mailLocale, registeredMail, resetMail, sendMail, verifyMail, type Mail 
 // confirmed, the confirmation itself (confirmEmail), and mails that are sent after the answer. No answer tells whether an address has an account: signing up,
 // asking for a reset and asking for the link again answer the same either way.
 
-/** What the account ID of this login starts with (email:<UUID>), the owner_id of the account's data. */
-const ACCOUNT_PREFIX = 'email:'
-
 const SIGN_UP = '/sign-up/email'
 const SIGN_IN = '/sign-in/email'
 const RESET_REQUEST = '/request-password-reset'
 const RESEND = '/send-verification-email'
 const CONFIRM = '/confirm-email'
+const RESET = '/reset-password'
+const CHANGE = '/change-password'
 
 const CONFIRM_SECONDS = 24 * 60 * 60
 
@@ -99,6 +98,7 @@ async function rememberSignup(ctx: CookieContext, userId: string = `${ACCOUNT_PR
 export function emailLogin(db: () => Db) {
   const tooMany = () => new APIError('TOO_MANY_REQUESTS', { message: 'Too many requests' })
   const refused = () => APIError.from('UNAUTHORIZED', BASE_ERROR_CODES.INVALID_EMAIL_OR_PASSWORD)
+  const weak = () => new APIError('BAD_REQUEST', { message: 'The new password does not meet the rule', code: 'WEAK_PASSWORD' })
   const ipOf = (request: Request | undefined) => request ? clientIp(request) : 'unknown'
 
   /** Counts a hit of the client and one of the address: which of the two refused it, or null when both allowed it. */
@@ -192,6 +192,25 @@ export function emailLogin(db: () => Db) {
           // another account (the shared demo) asks for that of a new one. So it sees no session.
           return { context: { ...context, headers: new Headers({ cookie: '' }) } }
         }),
+      }, {
+        // Better Auth itself checks only the length of a new password.
+        matcher: ctx => ctx.path === RESET || ctx.path === CHANGE,
+        handler: createAuthMiddleware(async ctx => {
+          const { newPassword, currentPassword } = (ctx.body ?? {}) as { newPassword?: unknown, currentPassword?: unknown }
+          if (typeof newPassword !== 'string' || passwordProblem(newPassword)) throw weak()
+          if (ctx.path === RESET) return
+          if (typeof currentPassword !== 'string') throw APIError.from('BAD_REQUEST', BASE_ERROR_CODES.INVALID_PASSWORD)
+          const user = (await getSessionFromCtx(ctx, { disableCookieCache: true }))?.user
+          // Better Auth refuses who is not signed in, and an account without a password.
+          if (!user || !isEmailAccount(user.id)) return
+          // A stolen session must not try passwords without end: a wrong one counts as a failed login, and is counted
+          // before the check, as there.
+          if (await reserve(LIMITS.loginFailIp(ipOf(ctx.request)), LIMITS.loginFailEmail(user.email))) {
+            throw APIError.from('BAD_REQUEST', BASE_ERROR_CODES.INVALID_PASSWORD)
+          }
+          // The other sessions always end, whatever the request says.
+          return { context: { body: { newPassword, currentPassword, revokeOtherSessions: true } } }
+        }),
       }],
       after: [{
         // One answer for a new address, one that has an account and one past its limit.
@@ -216,6 +235,17 @@ export function emailLogin(db: () => Db) {
           if (!email) return
           await clearHits(db(), LIMITS.loginFailEmail(email).key)
           await undoHit(db(), LIMITS.loginFailIp(ipOf(ctx.request)).key)
+        }),
+      }, {
+        matcher: ctx => ctx.path === CHANGE,
+        handler: createAuthMiddleware(async ctx => {
+          const { returned } = ctx.context
+          const email = isAPIError(returned) ? undefined : (returned as { user?: { email?: string } } | undefined)?.user?.email
+          if (!email) return
+          await clearHits(db(), LIMITS.loginFailEmail(email).key)
+          await undoHit(db(), LIMITS.loginFailIp(ipOf(ctx.request)).key)
+          // Not the token of the new session, which only its HttpOnly cookie holds.
+          return ctx.json({ status: true })
         }),
       }],
     },

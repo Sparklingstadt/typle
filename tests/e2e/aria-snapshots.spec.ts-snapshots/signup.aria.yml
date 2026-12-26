@@ -6,7 +6,7 @@
   - paragraph: 確認のメールを送ります。
   - text: パスワード
   - textbox "パスワード"
-  - paragraph: 10〜128文字
+  - paragraph: 10〜128文字。英字・数字・記号をそれぞれ1文字以上
   - button "登録する"
   - paragraph:
     - link "登録済みの方はログイン":

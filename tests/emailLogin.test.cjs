@@ -15,10 +15,15 @@ test('an address is compared trimmed and lower-cased, and a made-up or malformed
 })
 
 test('a password has 10 to 128 characters', () => {
-  assert.equal(passwordProblem('a'.repeat(9)), true)
-  assert.equal(passwordProblem('a'.repeat(10)), false)
-  assert.equal(passwordProblem('a'.repeat(128)), false)
-  assert.equal(passwordProblem('a'.repeat(129)), true)
+  assert.equal(passwordProblem('a1-' + 'a'.repeat(6)), true)
+  assert.equal(passwordProblem('a1-' + 'a'.repeat(7)), false)
+  assert.equal(passwordProblem('a1-' + 'a'.repeat(125)), false)
+  assert.equal(passwordProblem('a1-' + 'a'.repeat(126)), true)
+})
+
+test('a password has a letter, a digit and a symbol; a space or another script is allowed but is none of them', () => {
+  for (const good of ['password-1', 'PASSWORD_1', 'pass word 1!', 'ひらがなひらがなa1。', '1$aaaaaaaa']) assert.equal(passwordProblem(good), false, good)
+  for (const bad of ['password11', 'password--', '12345678-9', 'pass word 1', 'ひらがなひらがなa1', 'ひらがなひらがな1-']) assert.equal(passwordProblem(bad), true, bad)
 })
 
 const run = script => {
@@ -55,6 +60,7 @@ const run = script => {
     const forgot = email => send('POST', '/request-password-reset', { email })
     const resend = (email, session) => send('POST', '/send-verification-email', { email, callbackURL: '/play?list=1' }, session)
     const reset = (token, newPassword) => send('POST', '/reset-password', { token, newPassword })
+    const change = (currentPassword, newPassword, cookie, extra) => send('POST', '/change-password', { currentPassword, newPassword, ...extra }, cookie)
     const userOf = async cookie => (await send('GET', '/get-session?disableCookieCache=true', undefined, cookie)).json?.user ?? null
     /** The mails so far, once there are count of them (they are sent after the answer). */
     const mailed = async count => {
@@ -130,13 +136,13 @@ test('signing up with an address that has an account answers the same, mails a n
 test('whoever signed up an address first, unconfirmed, gets nothing once its owner signs up', database, () => {
   const r = run(`
     const email = address('cat')
-    await signUp(email, 'attacker-pass')
+    await signUp(email, 'attacker-pass-1')
     const [first] = await mailed(1)
-    const owner = await signUp(email, 'owner-password')
+    const owner = await signUp(email, 'owner-password-1')
     const second = (await mailed(2))[1]
     const old = await confirm(first, { cookie: owner.cookie })
     const opened = await confirm(second, { cookie: owner.cookie })
-    report({ old, opened, attacker: (await signIn(email, 'attacker-pass')).status, owner: (await signIn(email, 'owner-password')).status })
+    report({ old, opened, attacker: (await signIn(email, 'attacker-pass-1')).status, owner: (await signIn(email, 'owner-password-1')).status })
   `)
   assert.deepEqual([r.old.status, r.old.json.code, r.old.cookie], [400, 'INVALID_TOKEN', ''])
   assert.deepEqual(r.opened.json, { status: 'signedIn' })
@@ -147,15 +153,15 @@ test('whoever signed up an address first, unconfirmed, gets nothing once its own
 // The link shows who has the mailbox, not who chose the password: it must not confirm a password someone else chose.
 for (const [order, script] of [
   ['who used up the mails of the address first', `
-    await signUp(email, 'attacker-pass')
+    await signUp(email, 'attacker-pass-1')
     await resend(email)
     await resend(email)
     await mailed(3)
-    const owner = await signUp(email, 'owner-password')`],
+    const owner = await signUp(email, 'owner-password-1')`],
   ['who signed up after the owner', `
-    const owner = await signUp(email, 'owner-password')
+    const owner = await signUp(email, 'owner-password-1')
     await mailed(1)
-    await signUp(email, 'attacker-pass')
+    await signUp(email, 'attacker-pass-1')
     await mailed(2)`],
 ]) {
   test(`the owner opening the link does not let in someone ${order}`, database, () => {
@@ -165,8 +171,8 @@ for (const [order, script] of [
       const newest = mails.at(-1)
       const opened = await confirm(newest, { cookie: owner.cookie })
       const scanned = await confirm(newest)
-      const tried = await confirm(newest, { cookie: owner.cookie, password: 'owner-password' })
-      report({ remembered: /signup=/.test(owner.cookie), opened, scanned, tried, attacker: (await signIn(email, 'attacker-pass')).status,
+      const tried = await confirm(newest, { cookie: owner.cookie, password: 'owner-password-1' })
+      report({ remembered: /signup=/.test(owner.cookie), opened, scanned, tried, attacker: (await signIn(email, 'attacker-pass-1')).status,
         verified: (await db().authUser.findUnique({ where: { email } })).emailVerified })
     `)
     assert.equal(r.remembered, true)
@@ -214,11 +220,11 @@ test('a sign-up that is refused leaves an unconfirmed account as it was', databa
     const email = address('dee')
     await signUp(email, 'password-1')
     const [mail] = await mailed(1)
-    const short = await signUp(email, 'a'.repeat(9))
-    const long = await signUp(email, 'a'.repeat(129))
+    const short = await signUp(email, 'a1-' + 'a'.repeat(6))
+    const long = await signUp(email, 'a1-' + 'a'.repeat(126))
     const opened = await confirm(mail, { password: 'password-1' })
     report({ short: short.status, long: long.status, opened: opened.json.status, count: mails.length,
-      least: (await signUp(address('ten'), 'a'.repeat(10))).status, most: (await signUp(address('max'), 'a'.repeat(128))).status })
+      least: (await signUp(address('ten'), 'a1-' + 'a'.repeat(7))).status, most: (await signUp(address('max'), 'a1-' + 'a'.repeat(125))).status })
   `)
   assert.deepEqual(r, { short: 400, long: 400, opened: 'signedIn', count: 1, least: 200, most: 200 })
 })
@@ -278,6 +284,72 @@ test('a reset of an unconfirmed account confirms its address', database, () => {
     report({ status: (await signIn(email, 'password-2')).status })
   `)
   assert.equal(r.status, 200)
+})
+
+test('a password without a symbol is refused by a sign-up and by a reset, whose link still works', database, () => {
+  const r = run(`
+    const email = address('gil')
+    const up = await signUp(address('weak'), 'password11')
+    await join(email, 'password-1')
+    await forgot(email)
+    const token = tokenOf((await mailed(2))[1])
+    const weak = await reset(token, 'password11')
+    report({ up: up.status, weak, done: (await reset(token, 'password-2')).status, now: (await signIn(email, 'password-2')).status })
+  `)
+  assert.equal(r.up, 400)
+  assert.deepEqual([r.weak.status, r.weak.json.code], [400, 'WEAK_PASSWORD'])
+  assert.equal(r.done, 200)
+  assert.equal(r.now, 200)
+})
+
+test('changing the password keeps this browser signed in and ends the other sessions, whatever the request says', database, () => {
+  const r = run(`
+    const email = address('kim')
+    const { cookie } = await join(email, 'password-1')
+    // A password of before the rule still signs in, and can be changed.
+    const { hashPassword } = require('better-auth/crypto')
+    const { id } = await userOf(cookie)
+    await db().$executeRawUnsafe('UPDATE typle_auth_accounts SET password = $1 WHERE user_id = $2', await hashPassword('old password'), id)
+    const other = await signIn(email, 'old password')
+    const weak = await change('old password', 'password11', cookie)
+    const wrong = await change('password-9', 'password-2', cookie)
+    const done = await change('old password', 'password-2', cookie, { revokeOtherSessions: false })
+    report({ id, weak, wrong, done: done.status, here: (await userOf(done.cookie))?.id, before: await userOf(cookie), other: await userOf(other.cookie),
+      signedIn: other.status, old: (await signIn(email, 'old password')).status, now: (await signIn(email, 'password-2')).status })
+  `)
+  assert.equal(r.signedIn, 200)
+  assert.deepEqual([r.weak.status, r.weak.json.code], [400, 'WEAK_PASSWORD'])
+  assert.deepEqual([r.wrong.status, r.wrong.json.code], [400, 'INVALID_PASSWORD'])
+  assert.equal(r.done, 200)
+  assert.equal(r.here, r.id)
+  assert.equal(r.before, null)
+  assert.equal(r.other, null)
+  assert.equal(r.old, 401)
+  assert.equal(r.now, 200)
+})
+
+test('a wrong current password counts as a failed login, a right one clears them, and nobody signed out changes one', database, () => {
+  const r = run(`
+    const email = address('lou')
+    const joined = await join(email, 'password-1')
+    for (let i = 0; i < 4; i++) await change('password-9', 'password-2', joined.cookie)
+    const cleared = await change('password-1', 'password-2', joined.cookie)
+    const weak = []
+    for (let i = 0; i < 6; i++) weak.push((await change('password-2', 'weak', cleared.cookie)).status)
+    const wrong = []
+    for (let i = 0; i < 5; i++) wrong.push(await change('password-9', 'password-3', cleared.cookie))
+    const blocked = await change('password-2', 'password-3', cleared.cookie)
+    report({ cleared: cleared.status, weak, wrong, blocked, login: (await signIn(email, 'password-2')).status,
+      nobody: (await change('password-2', 'password-3')).status, malformed: (await send('POST', '/change-password', { newPassword: 'password-3' }, cleared.cookie)).status })
+  `)
+  assert.equal(r.cleared, 200)
+  assert.deepEqual(r.weak, Array(6).fill(400))
+  // Nothing tells a blocked address from a wrong password.
+  for (const answer of r.wrong) assert.deepEqual([answer.status, answer.json.code], [400, 'INVALID_PASSWORD'])
+  assert.deepEqual([r.blocked.status, r.blocked.json], [r.wrong[0].status, r.wrong[0].json])
+  assert.equal(r.login, 401)
+  assert.equal(r.nobody, 401)
+  assert.equal(r.malformed, 400)
 })
 
 test('failed logins are limited per address and per client, right ones are not', database, () => {
@@ -356,10 +428,11 @@ test('without the mail settings none of it is answered', database, () => {
   const r = runAuth({}, `
     const statuses = []
     for (const [method, path] of [['POST', '/sign-up/email'], ['POST', '/sign-in/email'], ['POST', '/send-verification-email'],
-      ['POST', '/confirm-email'], ['GET', '/verify-email'], ['POST', '/request-password-reset'], ['POST', '/reset-password']]) {
+      ['POST', '/confirm-email'], ['GET', '/verify-email'], ['POST', '/request-password-reset'], ['POST', '/reset-password'],
+      ['POST', '/change-password']]) {
       statuses.push((await auth.handler(new Request(origin + '/api/auth' + path, { method, headers: { Origin: origin } }))).status)
     }
     report(statuses)
   `)
-  assert.deepEqual(r, Array(7).fill(404))
+  assert.deepEqual(r, Array(8).fill(404))
 })

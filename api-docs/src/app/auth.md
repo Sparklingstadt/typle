@@ -16,12 +16,13 @@
 | `POST /api/auth/send-verification-email` | 確認のメールを送り直す。本文は `{ "email": "…", "callbackURL": "/home" }` |
 | `POST /api/auth/sign-in/email` | ログイン。本文は `{ "email": "…", "password": "…" }`。違えば（失敗が続いて止めているときも）`401`、正しいが確認前なら `403`（`code` は `EMAIL_NOT_VERIFIED`） |
 | `POST /api/auth/request-password-reset` | 再設定のリンク（30分有効、1回だけ）をメールで送る。本文は `{ "email": "…" }`。答えはアカウントの有無によらず `{ "status": true }` |
-| `POST /api/auth/reset-password` | 新しいパスワードを設定し、すべてのセッションを消す。本文は `{ "token": "…", "newPassword": "…" }`。使えないトークンは `400`（`code` は `INVALID_TOKEN`） |
+| `POST /api/auth/reset-password` | 新しいパスワードを設定し、すべてのセッションを消す。本文は `{ "token": "…", "newPassword": "…" }`。使えないトークンは `400`（`code` は `INVALID_TOKEN`）、条件に合わないパスワードは `400`（`code` は `WEAK_PASSWORD`） |
+| `POST /api/auth/change-password` | ログイン中のアカウントのパスワードを変え、ほかのセッションをすべて消す（この端末には新しい Cookie を渡す）。本文は `{ "currentPassword": "…", "newPassword": "…" }`、答えは `{ "status": true }`。今のパスワードが違えば（失敗が続いて止めているときも）`400`（`code` は `INVALID_PASSWORD`）、条件に合わなければ `400`（`code` は `WEAK_PASSWORD`）、ログインしていなければ `401` |
 | `POST /api/auth/sign-in/local` | 開発用のログイン（手元だけ。本番は 404） |
 | `POST /api/auth/sign-out` | ログアウト（この端末のセッションを消す） |
 
 - ログインの Cookie は `__Secure-better-auth.session_token`（`AUTH_URL` が HTTPS のとき。HTTP なら `better-auth.session_token`）、`HttpOnly`・`SameSite=Lax`・`Path=/` で、署名した値です。セッションは DB（`typle_auth_sessions`）にあり、**ログインから30日で切れ、延長しません**。Cookie に最大300秒（5分）キャッシュするので、「すべての端末からログアウト」のあと、ほかの端末は最大5分ログインしたままに見えます。
-- メールアドレスの6つの経路は、`RESEND_API_KEY` と `TYPLE_MAIL_FROM` があるときだけ答えます（ないときは 404）。パスワードは10〜128文字です。形の違うアドレスと `.invalid` のアドレスは `400`、登録とメールの回数が多すぎれば `429` です。
+- メールアドレスの7つの経路は、`RESEND_API_KEY` と `TYPLE_MAIL_FROM` があるときだけ答えます（ないときは 404）。新しく決めるパスワードは10〜128文字で、英字・数字・記号をそれぞれ1文字以上含めます。形の違うアドレスと `.invalid` のアドレスは `400`、登録とメールの回数が多すぎれば `429` です。
 - アカウント ID（ユーザーの `id`）は `github:<GitHub のユーザー番号>`・`email:<小文字の UUID>`・`password:<小文字の UUID>`（v2.58.0 までの ID とパスワードのアカウント）・`sid:<Sparklingstadt ID の sub>`（v2.71.4 までのログイン。30日で切れるまで使えます）・`ffpf:…`（取り込んだ古いアカウント）です。開発用のログインは `github:0` です。
 - 「すべての端末からログアウト」で消されたセッションは、キャッシュの切れたあと `get-session` が `null` を返します。
 
