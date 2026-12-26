@@ -6,7 +6,7 @@
 
 ### Dockerでの仮運用
 
-Node.js 24（`package.json` の `engines` で24系に固定）、npm、Docker Composeを使用します（v2.47.0 から Go は要りません）。
+Node.js 26（`package.json` の `engines` で26系に固定）、npm、Docker Composeを使用します（v2.47.0 から Go は要りません）。
 
 ```sh
 npm ci
