@@ -401,5 +401,10 @@
   "slug": "japanese-everyday-sentences",
   "catalogId": "pack-japanese-sentences-beginner",
   "description": "あいさつや買い物、道案内など、日常の短い文120個をローマ字で打つ練習です。おはよう。から長めの文まで、初級・中級・上級の3つのリストで、句読点や ？ も打ちます。"
+ },
+ {
+  "slug": "japanese-service-phrases",
+  "catalogId": "pack-japanese-service-beginner",
+  "description": "飲食店・コンビニ・販売のアルバイトで使う接客のことば120個を、ローマ字で打って覚えます。いらっしゃいませ。からお会計やおわびまで、3つのリストに使う場面が付いています。"
  }
 ]

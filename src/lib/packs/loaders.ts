@@ -83,4 +83,5 @@ export const packFiles: Record<string, () => Promise<{ default: ListFile }[]>> =
   "pack-japanese-kotowaza-1": () => Promise.all([import('./commands/japanese-kotowaza-1.json'), import('./commands/japanese-kotowaza-2.json'), import('./commands/japanese-kotowaza-3.json'), import('./commands/japanese-kotowaza-4.json'), import('./commands/japanese-kotowaza-5.json')]),
   "pack-japanese-kanyouku-1": () => Promise.all([import('./commands/japanese-kanyouku-1.json'), import('./commands/japanese-kanyouku-2.json'), import('./commands/japanese-kanyouku-3.json'), import('./commands/japanese-kanyouku-4.json'), import('./commands/japanese-kanyouku-5.json')]),
   "pack-japanese-sentences-beginner": () => Promise.all([import('./commands/japanese-sentences-beginner.json'), import('./commands/japanese-sentences-intermediate.json'), import('./commands/japanese-sentences-advanced.json')]),
+  "pack-japanese-service-beginner": () => Promise.all([import('./commands/japanese-service-beginner.json'), import('./commands/japanese-service-intermediate.json'), import('./commands/japanese-service-advanced.json')]),
 }

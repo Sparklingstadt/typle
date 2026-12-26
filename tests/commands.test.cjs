@@ -173,6 +173,7 @@ test('the initial lists decode in Typle with their own ids and names', () => {
     ['english-eiken-pre2-idioms-1', [40]], ['english-eiken-pre2-idioms-2', [40]], ['english-eiken-pre2-idioms-3', [40]], ['english-eiken-pre2-idioms-4', [40]], ['english-eiken-pre2-idioms-5', [40]], ['english-eiken-2-idioms-1', [40]], ['english-eiken-2-idioms-2', [40]], ['english-eiken-2-idioms-3', [40]], ['english-eiken-2-idioms-4', [40]], ['english-eiken-2-idioms-5', [40]],
     ['japanese-yojijukugo-1', [40]], ['japanese-yojijukugo-2', [40]], ['japanese-yojijukugo-3', [40]], ['japanese-yojijukugo-4', [40]], ['japanese-yojijukugo-5', [40]],
     ['japanese-kotowaza-1', [40]], ['japanese-kotowaza-2', [40]], ['japanese-kotowaza-3', [40]], ['japanese-kotowaza-4', [40]], ['japanese-kotowaza-5', [40]], ['japanese-kanyouku-1', [40]], ['japanese-kanyouku-2', [40]], ['japanese-kanyouku-3', [40]], ['japanese-kanyouku-4', [40]], ['japanese-kanyouku-5', [40]], ['japanese-sentences', [40, 40, 40]],
+    ['japanese-service', [40, 40, 40]],
   ])
   assert.equal(lists.length, commands.length)
   const { initialLists } = require('../src/lib/packs/index.ts')
@@ -195,7 +196,7 @@ test('a list split into parts has the fewest parts of at most 40, from the easie
   const labels = { 2: ['初級', '上級'], 3: ['初級', '中級', '上級'], 4: ['初級', '中級1', '中級2', '上級'], 5: ['初級1', '初級2', '中級', '上級1', '上級2'] }
   const grouped = [...new Set(initialLists.map(list => source(list.id)))]
     .map(id => initialLists.filter(list => list.id !== id && source(list.id) === id)).filter(group => group.length > 1)
-  assert.equal(grouped.length, 20)
+  assert.equal(grouped.length, 21)
   for (const group of grouped) {
     const total = group.reduce((sum, list) => sum + list.words.length, 0)
     assert.equal(group.length, Math.max(Math.ceil(total / 40), leveled.includes(source(group[0].id)) ? 3 : 1), group[0].id)

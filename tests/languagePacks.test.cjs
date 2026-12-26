@@ -295,13 +295,14 @@ test('the yojijukugo pack has five lists of 40 four-character idioms, each typed
   }
 })
 
-test('the proverb, kanyouku and everyday sentence packs are typed in romaji from their kana', () => {
+test('the proverb, kanyouku, everyday sentence and customer service packs are typed in romaji from their kana', () => {
   const { newSession, typeInput } = require('../src/lib/typing.ts')
   const { romajiGuide } = require('../src/lib/romaji.ts')
   for (const [catalogId, name, ids, levels] of [
     ['pack-japanese-kotowaza-1', '日本語：ことわざ', [1, 2, 3, 4, 5].map(n => `japanese-kotowaza-${n}`), [1, 2, 3, 4, 5].map(n => `その${n}`)],
     ['pack-japanese-kanyouku-1', '日本語：慣用句', [1, 2, 3, 4, 5].map(n => `japanese-kanyouku-${n}`), [1, 2, 3, 4, 5].map(n => `その${n}`)],
     ['pack-japanese-sentences-beginner', '日本語：日常の短い文', ['beginner', 'intermediate', 'advanced'].map(level => `japanese-sentences-${level}`), ['初級', '中級', '上級']],
+    ['pack-japanese-service-beginner', '日本語：バイトの接客用語', ['beginner', 'intermediate', 'advanced'].map(level => `japanese-service-${level}`), ['初級', '中級', '上級']],
   ]) {
     const entry = officialPacks().find(pack => pack.catalogId === catalogId)
     assert.equal(entry.pack.name, name)
