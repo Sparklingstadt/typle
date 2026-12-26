@@ -867,7 +867,8 @@ async function startFresh(page: Page) {
 test('the catalog shows every official pack as not followed for a guest with nothing saved', async ({ page }) => {
   await startFresh(page)
   await page.goto('/edit')
-  await page.getByRole('link', { name: '公式パック', exact: true }).click()
+  // The page's own button; the sidebar has a link of the same name.
+  await page.getByRole('main').getByRole('link', { name: '公式パック', exact: true }).click()
   await expect(page).toHaveURL(/\/packs\/catalog$/)
   await expect(page.getByRole('heading', { name: '公式パック', level: 1 })).toBeVisible()
   const entries = page.locator('li[data-catalog-id]')
