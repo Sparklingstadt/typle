@@ -288,3 +288,19 @@ test('a finished review of the weak words is kept on its list with the words mis
   assert.equal(isWeakReview({ date: review.date, missed: [...many, { word: 'more', count: 1 }] }), false)
   assert.equal(isWeakReview({ date: 'never' }), false)
 })
+
+const { isFirstRecord } = require('../src/lib/records.ts')
+
+test('the first record is the only one saved in any list', () => {
+  const run = { id: 'run', time: 5, date: '2026-12-27T00:00:00.000Z', mistakes: 0, accuracy: 100 }
+  const older = { ...run, id: 'older' }
+  assert.equal(isFirstRecord([{ records: [run] }, { records: [] }], 'run', true), true)
+  // Not saved yet, or the save failed.
+  assert.equal(isFirstRecord([{ records: [run] }], 'run', false), false)
+  assert.equal(isFirstRecord([{ records: [] }], 'run', true), false)
+  // A second run of the list, and an older run of another list.
+  assert.equal(isFirstRecord([{ records: [older, run] }], 'run', true), false)
+  assert.equal(isFirstRecord([{ records: [run] }, { records: [older] }], 'run', true), false)
+  // A review has no record of its own.
+  assert.equal(isFirstRecord([{ records: [older] }], undefined, true), false)
+})

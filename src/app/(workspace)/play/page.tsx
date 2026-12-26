@@ -21,11 +21,11 @@ function PlayWorkspace() {
   const params = useSearchParams()
   const listId = params.get('list')
   const weak = params.get('review') === 'weak'
-  const { lists, packs, devices, accountId, ready, error, addRecord, update } = useWordLists()
+  const { lists, packs, devices, accountId, storage, ready, error, addRecord, update } = useWordLists()
   const redirecting = useWelcomeRedirect()
   if (!ready || redirecting) return <PracticeLoading />
   // Following a starter pack mounts the practice afresh, on the pack's first list.
   if (!packs.length) return <StarterPacks error={error} />
-  return <PracticeScreen key={`${accountId}:${weak}`} accountId={accountId ?? ""} devices={devices} wordLists={lists} packs={packs} listId={listId} weak={weak} error={error} addRecord={addRecord}
+  return <PracticeScreen key={`${accountId}:${weak}`} accountId={accountId ?? ""} guest={storage !== 'account'} devices={devices} wordLists={lists} packs={packs} listId={listId} weak={weak} error={error} addRecord={addRecord}
     saveWeakReview={(id, review) => update(current => setWeakReview(current, id, review))} />
 }

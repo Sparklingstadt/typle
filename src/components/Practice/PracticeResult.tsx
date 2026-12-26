@@ -7,16 +7,17 @@ import { Button } from '@/components/ui/button'
 import { ErrorAlert } from '@/components/ui/alert'
 import Kbd from '@/components/Practice/Kbd'
 import MissedWords from '@/components/Practice/MissedWords'
+import NextSteps from '@/components/Practice/NextSteps'
 import type { PracticeDevice } from '@/lib/devices'
 import type { WordMistake } from '@/lib/typing'
-import { compareRun, type PracticeMode, type PracticeRecord, roundAccuracy } from '@/lib/records'
+import { compareRun, isFirstRecord, type PracticeMode, type PracticeRecord, roundAccuracy } from '@/lib/records'
 import { sharedName, toSharedQuery, xIntentUrl } from '@/lib/sharedResult'
 import type { SavedWordList } from '@/lib/wordLists'
 import { cn } from '@/lib/utils'
 import { useFormat } from '@/i18n/useFormat'
 import type { SaveState } from '@/hooks/useRecordSaving'
 
-export default function PracticeResult({ listName, words, mistakes = [], review = false, weakReview = false, result, correct, speed, device, record, records, mode = 'normal', saveState, onRestart, onReview, onRetry, onChooseList }: {
+export default function PracticeResult({ listName, words, mistakes = [], review = false, weakReview = false, result, correct, speed, device, record, records, allLists, guest, mode = 'normal', saveState, onRestart, onReview, onRetry, onChooseList }: {
   listName: string
   // The words of the run, and the ones that went wrong. A review (only the words missed last time) is not recorded.
   words: SavedWordList['words']
@@ -30,6 +31,9 @@ export default function PracticeResult({ listName, words, mistakes = [], review 
   device?: PracticeDevice
   record: PracticeRecord | null
   records: SavedWordList['records']
+  // Every list of the workspace, to tell the reader's first practice; and whether it is saved only in this browser.
+  allLists: SavedWordList[]
+  guest: boolean
   mode?: PracticeMode
   saveState: SaveState
   onRestart: () => void
@@ -49,6 +53,7 @@ export default function PracticeResult({ listName, words, mistakes = [], review 
   const missed = mistakes.filter(mistake => words[mistake.index]).map(mistake => words[mistake.index])
   const compared = compareRun(record, records, wordCount, saveState === 'saved', mode)
   const { rank } = compared
+  const first = !review && isFirstRecord(allLists, record?.id, saveState === 'saved')
   const best = !review && compared.kind === 'best'
   const faster = best && compared.kind === 'best' && compared.difference < 0
   // A review is compared with nothing; the line under the tiles says it is not recorded.
@@ -97,9 +102,11 @@ export default function PracticeResult({ listName, words, mistakes = [], review 
       <Button ref={again} className="grow sm:grow-0" onClick={onRestart} aria-keyshortcuts="Enter"><RotateCcw aria-hidden="true" />{t('again')}<Kbd>Enter</Kbd></Button>
       {missed.length > 0 && <Button variant="outline" className="grow sm:grow-0" onClick={() => onReview(missed)}><ListRestart aria-hidden="true" />{t('missed.review', { count: missed.length })}</Button>}
       <Button variant="outline" className="grow sm:grow-0" onClick={onChooseList}>{t('chooseList')}</Button>
-      <Button variant="ghost" asChild><Link href="/records">{t('viewRecords')}<ArrowRight aria-hidden="true" /></Link></Button>
+      {/* The next steps have their own link to the records. */}
+      {!first && <Button variant="ghost" asChild><Link href="/records">{t('viewRecords')}<ArrowRight aria-hidden="true" /></Link></Button>}
       {shareHref && !review && <Button variant="ghost" asChild><a href={shareHref} target="_blank" rel="noopener noreferrer"><Share2 aria-hidden="true" />{t('shareOnX')}</a></Button>}
     </div>
+    {first && <NextSteps guest={guest} />}
     <MissedWords words={words} mistakes={mistakes} writing={writing} />
   </section>
 }

@@ -140,9 +140,20 @@ test('the practice result keeps its figures, actions and missed words', async ({
       - button "もう一度 Enter"
       - button "間違えた 1 語だけ練習する"
       - button "別のリストを選ぶ"
-      - link "記録を見る":
-        - /url: /records
       - link "X でシェア"
+      - navigation "次にできること":
+        - heading "次にできること" [level=3]
+        - link "記録を見る いまの結果はもう記録に残っています":
+          - /url: /records
+        - link "公式パックを増やす ほかの言語や分野のパックを探せます":
+          - /url: /packs/catalog
+        - link "自分の単語で作る 覚えたい単語をリストにして練習できます":
+          - /url: /create
+        - paragraph:
+          - text: 記録はこのブラウザーだけに保存されています。
+          - link "新規登録":
+            - /url: /signup
+          - text: してデータを取り込むと、別の端末でも見られます。
       - region "間違えた単語":
         - heading "間違えた単語" [level=3]
         - list:
