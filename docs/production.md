@@ -17,7 +17,7 @@ Vercel MarketplaceでNeonを接続し、サーバー用の環境変数を設定�
 - `TYPLE_MAIL_FROM`: メールの差出人。例 `Typle <no-reply@sparklingstadt.com>`（v2.76.0 から）。`RESEND_API_KEY` とこの値の両方がないと、メールアドレスのログインは画面に出ず、API も 404 です。本番の確認（`npm run check:production`）は失敗します
 - `TYPLE_RESEND_URL`・`TYPLE_MAIL_CAP_SCOPE`: **設定しません**（テスト用。メールの送り先の差し替えと、1日の上限の数え分け）
 - `DEMO_LOGIN`: `1` でデモアカウント（ログイン画面の「デモアカウントで試す」）を出します。ほかの値か未設定なら出しません（v2.63.0 から。[features.md](features.md) の「デモアカウント」）
-- `CRON_SECRET`: Vercel Cron が `GET /api/demo/reset` に付ける秘密値（`openssl rand -base64 32` など）。`vercel.json` の `crons` が毎日 19:00 UTC（日本時間 4:00）にデモアカウントを見本に戻します。v2.80.0 からは `GET /api/weekly-report/send` にも付け、毎日 22:00 UTC（日本時間 7:00）に週次レポートを送ります。未設定だとどちらの API も 401 で断り、週次レポートは届きません。AWS（`infra/`）へ移るときは、EventBridge などで両方の API を同じ時刻に呼びます
+- `CRON_SECRET`: Vercel Cron が `GET /api/demo/reset` に付ける秘密値（`openssl rand -base64 32` など）。`vercel.json` の `crons` が毎日 19:00 UTC（日本時間 4:00）にデモアカウントを見本に戻します。v2.81.0 からは `GET /api/weekly-report/send` にも付け、毎日 22:00 UTC（日本時間 7:00）に週次レポートを送ります。未設定だとどちらの API も 401 で断り、週次レポートは届きません。AWS（`infra/`）へ移るときは、EventBridge などで両方の API を同じ時刻に呼びます
 - `COOKIE_CACHE_SECONDS`: **設定しません**（テスト用。Cookie のキャッシュの秒数を、既定の300より短くします）
 
 **使わなくなった環境変数。** 次の変数はアプリが読みません。Vercel に残っていれば消します（v2.64.1 で確かめました）。`AUTH_URL`・`AUTH_GITHUB_ID`・`AUTH_GITHUB_SECRET` は Auth.js のときからの名前ですが、Better Auth の設定に今も使うので消しません。
