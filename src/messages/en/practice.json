@@ -116,6 +116,22 @@
     "reviewNote": "Reviews of missed words are not recorded.",
     "reviewNoteWeak": "This review is not recorded. Words you typed without a mistake are no longer weak words.",
     "reviewing": "{count, plural, one {Reviewing # missed word (not recorded)} other {Reviewing # missed words (not recorded)}}",
+    "next": {
+      "title": "What to do next",
+      "records": {
+        "title": "View history",
+        "text": "The result you just got is already saved"
+      },
+      "catalog": {
+        "title": "Add official packs",
+        "text": "Find packs for other languages and topics"
+      },
+      "create": {
+        "title": "Use your own words",
+        "text": "Make a list of the words you want to learn and practice it"
+      },
+      "guest": "Your records are saved only in this browser. <signup>Create an account</signup> and add your data to it to see them on other devices."
+    },
     "missed": {
       "tile": "Missed words",
       "of": "/ {count}",

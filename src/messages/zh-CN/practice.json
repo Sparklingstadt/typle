@@ -116,6 +116,22 @@
     "reviewNote": "复习打错的词不会记录。",
     "reviewNoteWeak": "这次复习不会记录。没有打错的词不再算作薄弱单词。",
     "reviewing": "复习打错的 {count} 个词（不记录）",
+    "next": {
+      "title": "接下来可以做什么",
+      "records": {
+        "title": "查看记录",
+        "text": "刚才的结果已经保存"
+      },
+      "catalog": {
+        "title": "添加官方包",
+        "text": "查找其他语言和领域的包"
+      },
+      "create": {
+        "title": "用自己的单词",
+        "text": "把想记住的单词做成列表来练习"
+      },
+      "guest": "记录只保存在此浏览器中。<signup>注册新账号</signup>并导入数据后，也可以在其他设备上查看。"
+    },
     "missed": {
       "tile": "打错的词",
       "of": "/ {count} 个词",

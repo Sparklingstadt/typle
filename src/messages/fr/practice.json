@@ -116,6 +116,22 @@
     "reviewNote": "Les révisions des mots manqués ne sont pas enregistrées.",
     "reviewNoteWeak": "Cette révision n’est pas enregistrée. Les mots saisis sans erreur ne sont plus des mots difficiles.",
     "reviewing": "{count, plural, one {Révision de # mot manqué (non enregistrée)} other {Révision de # mots manqués (non enregistrée)}}",
+    "next": {
+      "title": "Et maintenant ?",
+      "records": {
+        "title": "Voir l’historique",
+        "text": "Le résultat que vous venez d’obtenir est déjà enregistré"
+      },
+      "catalog": {
+        "title": "Ajouter des packs officiels",
+        "text": "Trouvez des packs pour d’autres langues et domaines"
+      },
+      "create": {
+        "title": "Utiliser vos propres mots",
+        "text": "Créez une liste des mots à retenir et entraînez-vous"
+      },
+      "guest": "Vos résultats sont enregistrés uniquement dans ce navigateur. <signup>Créez un compte</signup> et ajoutez-y vos données pour les voir sur d’autres appareils."
+    },
     "missed": {
       "tile": "Mots manqués",
       "of": "/ {count}",

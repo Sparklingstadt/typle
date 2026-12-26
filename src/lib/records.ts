@@ -169,6 +169,13 @@ export function recentRecords(lists: SavedWordList[]) {
     .sort((a, b) => Date.parse(b.record.date) - Date.parse(a.record.date))
 }
 
+/** Whether the run just saved is the only record of any list: the reader's first practice. */
+export function isFirstRecord(lists: Pick<SavedWordList, 'records'>[], recordId: string | undefined, saved: boolean): boolean {
+  if (!saved || !recordId) return false
+  const records = lists.flatMap(list => list.records)
+  return records.length === 1 && records[0].id === recordId
+}
+
 /** The time of the newest of the records, in milliseconds, or null without a record. Dates that do not parse are skipped. */
 export function lastPracticedAt(records: Pick<StoredRecord, 'date'>[]): number | null {
   const dates = records.map(record => Date.parse(record.date)).filter(Number.isFinite)

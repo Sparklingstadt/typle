@@ -116,6 +116,22 @@
     "reviewNote": "複習打錯的詞不會記錄。",
     "reviewNoteWeak": "這次複習不會記錄。沒有打錯的詞不再算作不熟的單字。",
     "reviewing": "複習打錯的 {count} 個詞（不記錄）",
+    "next": {
+      "title": "接下來可以做什麼",
+      "records": {
+        "title": "查看紀錄",
+        "text": "剛才的結果已經儲存"
+      },
+      "catalog": {
+        "title": "新增官方包",
+        "text": "尋找其他語言和領域的包"
+      },
+      "create": {
+        "title": "用自己的單字",
+        "text": "把想記住的單字做成清單來練習"
+      },
+      "guest": "紀錄只儲存在此瀏覽器中。<signup>註冊新帳號</signup>並匯入資料後，也可以在其他裝置上查看。"
+    },
     "missed": {
       "tile": "打錯的詞",
       "of": "/ {count} 個詞",

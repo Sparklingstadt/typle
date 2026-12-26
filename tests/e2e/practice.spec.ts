@@ -1,6 +1,6 @@
 import { test, expect, type Page } from '@playwright/test'
 import { openPacks } from './packRows'
-import { guestWorkspace } from './guestData'
+import { failNextSave, guestWorkspace } from './guestData'
 import { skipWelcome } from './welcome'
 const key = 'typle-r:guest-workspace:v1'
 async function importWords(page: import('@playwright/test').Page, files: Parameters<import('@playwright/test').Locator['setInputFiles']>[0]) {
@@ -19,16 +19,6 @@ function seed(page: Page, lists: unknown[]) {
 // The workspace this browser saved.
 async function saved(page: Page) {
   return JSON.parse(await page.evaluate(key => localStorage.getItem(key) ?? 'null', key))
-}
-// Makes the next save to this browser fail once, as when its storage is full.
-function failNextSave(page: Page) {
-  return page.evaluate(key => {
-    const original = Storage.prototype.setItem
-    Storage.prototype.setItem = function (name, value) {
-      if (name === key) { Storage.prototype.setItem = original; throw new DOMException('Full', 'QuotaExceededError') }
-      return original.call(this, name, value)
-    }
-  }, key)
 }
 
 test('create, reorder, edit, play, reload and delete records', async ({ page }) => {
