@@ -53,7 +53,18 @@ Better Auth の `emailAndPassword` と `emailVerification` を使い、足りな
 - **再設定**：トークンは `/reset-password#token=…` で渡します。確認のリンクと同じで、`#` より後ろはサーバーに送られないので、ログとアクセス解析に残りません。
 - **パスワードの条件**：10〜128文字で、英字・数字・記号を各1文字以上です（`src/lib/emailLogin.ts` の `passwordProblem`）。登録・再設定・変更で、画面とサーバーの両方が確かめます。ログインでは確かめません。
 - **変更**：`POST /change-password` は今のパスワードを求め、違えばログインの失敗として数えます。本文の値によらず、ほかのセッションをすべて消し、このブラウザーには新しいセッションを作ります（設計は `docs/superpowers/specs/2026-12-27-password-settings-design.md`）。
-- **メール**：`src/server/mail.ts` が Resend に送ります。文面は `src/messages/<言語>/mail.json` で、画面の言語（Cookie `NEXT_LOCALE`）に合わせます。
+- **メール**：`src/server/mail.ts` が Resend に送ります（週次レポートは次の節）。文面は `src/messages/<言語>/mail.json` で、画面の言語（Cookie `NEXT_LOCALE`）に合わせます。
+
+#### 週次レポートのメール
+
+`vercel.json` の `crons` が毎日 22:00 UTC に `GET /api/weekly-report/send`（`Authorization: Bearer <CRON_SECRET>`）を呼び、終わった週のレポートをまだ受け取っていない人に送ります。
+
+- **コード**：集計 `src/lib/weeklyReport.ts`、文面 `src/server/weeklyReportMail.ts`（文言は `src/messages/<言語>/weeklyReport.json`）、送信 `src/server/weeklyReportRun.ts`、設定と配信停止 `src/server/weeklyReportSettings.ts`。リスト名と単語は、すべてエスケープして HTML に入れます。
+- **表 `typle_weekly_reports`**（マイグレーション `0045_weekly_reports`）：アカウントごとに1行で、オンかどうか・言語・時間帯・配信停止の値・済んだ週（月曜の日付）を持ちます。ユーザーを消すと一緒に消えます。行は、`src/components/WeeklyReportVisit.tsx` が画面から時間帯を届けたときに作ります。オフにした行は残すので、次に開いてもオンに戻りません。
+- **二重に送らない**：送る前に、済んだ週を進めます（同時に2回動いても、進められるのは片方だけです）。Resend が断ったときは戻して、次の日にまた試します。時間切れなど、届いたかわからないときは戻しません。
+- **送る数**：1日50通までで、全体の1日80通にも数えます。登録の確認と再設定のメールに、少なくとも30通を残すためです。Resend の無料プランは1日100通・月3,000通までです。
+- **配信停止**：メールの `List-Unsubscribe` は `/api/unsubscribe?token=…` で、メールソフトが POST します（RFC 8058）。本文のリンクは `/unsubscribe#token=…` で、開くだけでは止まらず、ボタンで止まります。値でできるのは、このメールを止めることだけです。
+- **ログ**：失敗の種類だけを書き、アドレス・練習の内容・配信停止の値は書きません。関数のログに、送った数などは出ません（API の答えにあります）。
 
 #### Sparklingstadt ID でのログイン（廃止）
 

@@ -46,7 +46,7 @@ test('signing up turns the report on, and turned off in the settings it stays of
   await signUp(page)
   await expect.poll(setting).toMatchObject({ enabled: true, locale: 'ja', time_zone: 'America/New_York' })
 
-  await page.goto('/settings')
+  await page.goto('/settings/general')
   await expect(page.getByRole('heading', { name: '週次レポート', exact: true })).toBeVisible()
   await expect(reportSwitch(page)).toBeChecked()
   await reportSwitch(page).click()
@@ -57,7 +57,7 @@ test('signing up turns the report on, and turned off in the settings it stays of
 
   const other = await browser.newContext({ baseURL: origin, extraHTTPHeaders: headers, timezoneId: 'Asia/Tokyo' })
   const second = await other.newPage()
-  await second.goto('/signin?returnTo=%2Fsettings')
+  await second.goto('/signin?returnTo=%2Fsettings%2Fgeneral')
   await second.getByLabel('メールアドレス', { exact: true }).fill(email)
   await second.getByLabel('パスワード', { exact: true }).fill(PASSWORD)
   await second.getByRole('main').getByRole('button', { name: 'ログイン', exact: true }).click()
@@ -70,7 +70,7 @@ test('signing up turns the report on, and turned off in the settings it stays of
 test('a change that is not saved goes back and says so', async ({ page }) => {
   await signUp(page)
   await expect.poll(setting).not.toBeNull()
-  await page.goto('/settings')
+  await page.goto('/settings/general')
   await expect(reportSwitch(page)).toBeChecked()
   await page.route('**/api/account/weekly-report', route => route.request().method() === 'PUT' ? route.fulfill({ status: 503, json: { error: 'databaseUnavailable' } }) : route.continue())
   await reportSwitch(page).click()
@@ -104,7 +104,7 @@ test('an account without an address is neither asked nor shown the setting', asy
   page.on('request', request => { if (request.url().includes('/weekly-report')) asked.push(request.url()) })
   await signIn(context, accountId)
   try {
-    await page.goto('/settings')
+    await page.goto('/settings/general')
     await expect(page.getByRole('heading', { name: 'ログイン中の端末', exact: true })).toBeVisible()
     await expect(page.getByRole('heading', { name: '週次レポート', exact: true })).toHaveCount(0)
     expect(asked).toEqual([])

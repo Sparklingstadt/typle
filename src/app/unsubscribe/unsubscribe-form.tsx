@@ -15,7 +15,7 @@ export default function UnsubscribeForm() {
 
   if (state === 'stopped') return <div className="max-w-sm space-y-4">
     <FormMessage kind="done">{t('done')}</FormMessage>
-    <p><FormLink href="/settings">{t('settings')}</FormLink></p>
+    <p><FormLink href="/settings/general">{t('settings')}</FormLink></p>
   </div>
 
   return <div className="max-w-sm space-y-4">
@@ -26,7 +26,7 @@ export default function UnsubscribeForm() {
     }}>{t('submit')}</Button>
     {(state === 'badLink' || state === 'failed') && <>
       <FormMessage kind="error">{t(state)}</FormMessage>
-      <p><FormLink href="/settings">{t('settings')}</FormLink></p>
+      <p><FormLink href="/settings/general">{t('settings')}</FormLink></p>
     </>}
   </div>
 }

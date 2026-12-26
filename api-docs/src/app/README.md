@@ -15,6 +15,10 @@ Web版は v2.41.1 から、ワークスペース・記録を下の REST のパ�
 | [`DELETE /api/workspace/records`](./workspace.md#記録の追加と削除) | 要 | 記録を1件削除する |
 | [`/api/auth/*`](./auth.md#better-auth-の経路-api-auth) | — | Better Auth（セッション・ログイン・ログアウト） |
 | [`/api/account/signout-everywhere`](./auth.md#post-api-account-signout-everywhere) | 要 | すべての端末からのログアウト |
+| [`GET /api/account/weekly-report`](./auth.md#週次レポートのメール) | 要 | 週次レポートのメールを受け取るか |
+| [`PUT /api/account/weekly-report`](./auth.md#週次レポートのメール) | 要 | 時間帯を伝え、受け取るかを変える |
+| [`/api/unsubscribe`](./auth.md#週次レポートのメール) | 不要 | メールのリンクで週次レポートを止める |
+| [`GET /api/weekly-report/send`](./auth.md#週次レポートのメール) | `CRON_SECRET` | 週次レポートを送る（Vercel Cron 用） |
 
 ## 共通事項
 
