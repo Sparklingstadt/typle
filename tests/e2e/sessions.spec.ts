@@ -69,7 +69,7 @@ test('signing out of every device from the settings page signs out the other bro
     expect((await other.request.get('/api/workspace')).status()).toBe(200)
 
     const page = await here.newPage()
-    await page.goto('/settings')
+    await page.goto('/settings/general')
     const section = page.getByRole('region', { name: 'ログイン中の端末' })
     await section.getByRole('button', { name: 'すべての端末からログアウト' }).click()
     const dialog = page.getByRole('alertdialog', { name: 'すべての端末からログアウトしますか？' })
@@ -92,7 +92,7 @@ test('signing out of every device from the settings page signs out the other bro
 })
 
 test('the section is only for a signed-in account', async ({ page }) => {
-  await page.goto('/settings')
+  await page.goto('/settings/general')
   await expect(page.getByRole('heading', { level: 1, name: '一般' })).toBeVisible()
   await expect(page.getByRole('region', { name: 'ログイン中の端末' })).toHaveCount(0)
 })
@@ -100,12 +100,12 @@ test('the section is only for a signed-in account', async ({ page }) => {
 test('a failed sign-out of every device keeps the user signed in and says so', async ({ context, page }) => {
   await signIn(context, accountId)
   await page.route('**/api/account/signout-everywhere', route => route.fulfill({ status: 503, contentType: 'application/json', body: '{"error":"databaseUnavailable"}' }))
-  await page.goto('/settings')
+  await page.goto('/settings/general')
   await page.getByRole('button', { name: 'すべての端末からログアウト' }).click()
   const dialog = page.getByRole('alertdialog')
   await dialog.getByRole('button', { name: 'ログアウトする' }).click()
   await expect(dialog.getByRole('alert')).toHaveText('ログアウトできませんでした。もう一度お試しください。')
-  await expect(page).toHaveURL(/\/settings$/)
+  await expect(page).toHaveURL(/\/settings\/general$/)
   expect((await page.request.get('/api/workspace')).status()).toBe(200)
 })
 
@@ -133,7 +133,7 @@ test('a session of a Sparklingstadt ID account still works', async ({ page, cont
   expect((await context.request.get('/api/workspace')).status()).toBe(200)
   const menu = await context.request.get('/api/auth/get-session')
   expect((await menu.json()).user.id).toBe(accountId)
-  await page.goto('/settings')
+  await page.goto('/settings/general')
   await page.getByRole('button', { name: 'アカウントメニュー' }).click()
   await expect(page.getByRole('menu')).toContainText('Sparklingstadt IDユーザー')
   await expect(page.getByRole('menu')).toContainText('Sparklingstadt IDでログイン中')

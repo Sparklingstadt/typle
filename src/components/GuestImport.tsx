@@ -11,7 +11,7 @@ const box = 'mx-4 mt-4 flex flex-wrap items-center gap-x-4 gap-y-3 rounded-xl bo
 
 /**
  * After a login, offers to add what this browser saved before it to the account. 「あとで」 puts it away for that data;
- * the settings page keeps offering it until it is imported.
+ * the general settings page keeps offering it until it is imported.
  */
 export default function GuestImport() {
   const t = useTranslations('account.importBrowser')
@@ -30,7 +30,7 @@ export default function GuestImport() {
     <p className="min-w-0 flex-1">{t('done')}</p>
     <Button variant="ghost" size="icon-sm" aria-label={common('close')} onClick={() => setDone(false)}><X aria-hidden="true" /></Button>
   </div>
-  if (offer.answer === 'imported' || (offer.answer === 'later' && pathname !== '/settings')) return null
+  if (offer.answer === 'imported' || (offer.answer === 'later' && pathname !== '/settings/general')) return null
 
   async function run() {
     setFailed(false)

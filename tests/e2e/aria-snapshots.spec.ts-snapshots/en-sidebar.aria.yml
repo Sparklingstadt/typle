@@ -27,4 +27,4 @@
   - list:
     - listitem:
       - link "Settings":
-        - /url: /settings
+        - /url: /settings/general

@@ -63,7 +63,7 @@ export default function TypingInput({ inputRef, session, composition, comparison
           <dd><Kbd className="font-mono">{key}</Kbd></dd>
         </div>)}
       </dl>
-      <Link href="/input" className="rounded-sm underline-offset-2 outline-none hover:underline focus-visible:ring-3 focus-visible:ring-ring/50">{t('word.simpleKeysAll')}</Link>
+      <Link href="/settings/input" className="rounded-sm underline-offset-2 outline-none hover:underline focus-visible:ring-3 focus-visible:ring-ring/50">{t('word.simpleKeysAll')}</Link>
     </div>}
   </div>
 }

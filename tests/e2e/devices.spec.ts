@@ -22,7 +22,7 @@ function seedGuest(page: Page, devices: unknown[], selected?: string) {
 test('adding devices explains mistakes in place and remembers the device for this browser', async ({ page }) => {
   const errors: string[] = []
   page.on('pageerror', error => errors.push(error.message))
-  await page.goto('/devices')
+  await page.goto('/settings/devices')
   await expect(page.getByRole('heading', { name: '端末はまだ登録されていません', exact: true })).toBeVisible()
   // Where the data is saved shows once, in the top bar; the page's own badge is only for narrow screens.
   await expect(page.getByRole('banner', { name: 'トップバー' })).toContainText('このブラウザーに保存')
@@ -79,7 +79,7 @@ test('adding devices explains mistakes in place and remembers the device for thi
 
 test('the device list shows usage, switches the practice device and keeps focus after deleting', async ({ page }) => {
   await seedGuest(page, [mac, pc], 'mac')
-  await page.goto('/devices')
+  await page.goto('/settings/devices')
   const macRow = page.getByRole('listitem').filter({ has: page.getByRole('heading', { name: 'MacBook Air', exact: true }) })
   const pcRow = page.getByRole('listitem').filter({ has: page.getByRole('heading', { name: 'Desktop', exact: true }) })
   // Both records count, including the one saved under the device's former name.
@@ -94,7 +94,7 @@ test('the device list shows usage, switches the practice device and keeps focus 
   await page.goto('/play')
   await expect(page.getByRole('button', { name: '使用端末：Desktop', exact: true })).toBeVisible()
 
-  await page.goto('/devices')
+  await page.goto('/settings/devices')
   await pcRow.getByRole('button', { name: 'Desktop を編集', exact: true }).click()
   const edit = page.getByRole('dialog', { name: '端末を編集' })
   await expect(edit).not.toContainText('これまでの練習記録')
@@ -131,7 +131,7 @@ test('the device list shows usage, switches the practice device and keeps focus 
 
 test('a full device list cannot grow and explains why', async ({ page }) => {
   await seedGuest(page, Array.from({ length: 100 }, (_, index) => ({ id: `d${index}`, name: `Device ${index}`, layout: '' })))
-  await page.goto('/devices')
+  await page.goto('/settings/devices')
   await expect(page.getByRole('heading', { name: 'Device 99', exact: true })).toBeVisible()
   await expect(page.getByRole('button', { name: '端末を追加', exact: true })).toBeDisabled()
   await expect(page.getByText('端末は100台まで登録できます。使わなくなった端末を削除すると追加できます。')).toBeVisible()

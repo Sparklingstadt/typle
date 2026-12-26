@@ -543,7 +543,7 @@ for (const theme of ['light', 'dark']) {
 
 test('devices persist, are locked during practice, and survive rename and deletion in history', async ({ page }) => {
   await seed(page, [{ id: 'devices', name: 'Devices practice', createdAt: '2026-09-27', records: [{ time: 5, date: '2026-09-01' }], words: [{ display: 'ab', input: 'ab', annotation: '' }] }])
-  await page.goto('/devices')
+  await page.goto('/settings/devices')
   await expect(page.getByRole('navigation', { name: '設定', exact: true }).getByRole('link', { name: '端末', exact: true })).toHaveAttribute('aria-current', 'page')
   // Where the data is saved shows once, in the top bar; the page's own badge is only for narrow screens.
   await expect(page.getByRole('banner', { name: 'トップバー' })).toContainText('このブラウザーに保存')
@@ -578,7 +578,7 @@ test('devices persist, are locked during practice, and survive rename and deleti
   await input.pressSequentially('b')
   await expect(page.getByLabel('練習結果', { exact: true })).toContainText('練習記録を保存しました。')
   await expect(page.getByLabel('練習結果', { exact: true })).toContainText('MacBook（JIS）')
-  await page.goto('/devices')
+  await page.goto('/settings/devices')
   const row = page.getByRole('listitem').filter({ has: page.getByRole('heading', { name: 'Changed elsewhere', exact: true }) })
   await expect(row).toContainText('練習 1回 · 最終 今日')
   await row.getByRole('button', { name: 'Changed elsewhere を編集', exact: true }).click()
