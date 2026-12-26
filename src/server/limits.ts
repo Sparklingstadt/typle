@@ -8,7 +8,8 @@ import type { Tx } from './database'
 
 type Db = Pick<Tx, '$queryRaw' | '$executeRaw'>
 
-export type Limit = { key: string; max: number; windowSeconds: number; blockSeconds?: number }
+/** reserve: how many of max this caller leaves to the others that count on the same key. */
+export type Limit = { key: string; max: number; windowSeconds: number; blockSeconds?: number; reserve?: number }
 
 /** The limits in one place (the table in docs/superpowers/specs/2026-12-23-email-password-login-design.md). */
 export const LIMITS = {
@@ -24,9 +25,8 @@ export const LIMITS = {
    */
   mailDaily: (scope: string, day: string): Limit =>
     ({ key: `mail:global:${scope ? `${scope}:` : ''}${day}`, max: 80, windowSeconds: 24 * 60 * 60 }),
-  /** The weekly reports of a UTC day, counted in mailDaily too: they leave at least 30 mails for confirming and resetting. */
-  weeklyDaily: (scope: string, day: string): Limit =>
-    ({ key: `mail:weekly:${scope ? `${scope}:` : ''}${day}`, max: 50, windowSeconds: 24 * 60 * 60 }),
+  /** mailDaily as the weekly reports count on it: they stop at 50, so 30 are left for confirming and resetting. */
+  weeklyDaily: (scope: string, day: string): Limit => ({ ...LIMITS.mailDaily(scope, day), reserve: 30 }),
 }
 
 /** The eight 16-bit groups of an IPv6 address that isIPv6 accepts (a zone after % is left out). */
@@ -73,7 +73,8 @@ export async function isBlocked(db: Db, key: string, now: Date = new Date()): Pr
  * Counts one hit in a single upsert, so concurrent hits are never lost. A window that has passed starts again from 1.
  * Reaching `max` blocks the key until now + (blockSeconds ?? windowSeconds). While the key is blocked a hit changes
  * nothing: the count is not reset by a passed window and the block is not extended. `counted` tells whether this hit
- * was recorded (true also for the hit that reaches max), so a caller can reserve an attempt before doing it.
+ * was recorded (true also for the hit that reaches max), so a caller can reserve an attempt before doing it. A limit
+ * with a reserve is not counted once only its reserve is left, though the key is not blocked for the others.
  */
 export async function countHit(db: Db, limit: Limit, now: Date = new Date()): Promise<{ blocked: boolean, counted: boolean }> {
   const block = limit.blockSeconds ?? limit.windowSeconds
@@ -87,9 +88,10 @@ export async function countHit(db: Db, limit: Limit, now: Date = new Date()): Pr
        blocked_until = CASE
          WHEN (CASE WHEN l.window_start + make_interval(secs => ${limit.windowSeconds}::int) <= ${now}::timestamptz THEN 1 ELSE l.count + 1 END) >= ${limit.max}::int
          THEN ${now}::timestamptz + make_interval(secs => ${block}::int) END
-     WHERE l.blocked_until IS NULL OR l.blocked_until <= ${now}::timestamptz
+     WHERE (l.blocked_until IS NULL OR l.blocked_until <= ${now}::timestamptz)
+       AND (l.count < ${limit.max - (limit.reserve ?? 0)}::int OR l.window_start + make_interval(secs => ${limit.windowSeconds}::int) <= ${now}::timestamptz)
      RETURNING (blocked_until IS NOT NULL AND blocked_until > ${now}::timestamptz) AS blocked`
-  // No row: the key was already blocked, so the upsert left it alone.
+  // No row: the key was already blocked, or has only the reserve left, so the upsert left it alone.
   return rows.length === 0 ? { blocked: true, counted: false } : { blocked: rows[0].blocked, counted: true }
 }
 

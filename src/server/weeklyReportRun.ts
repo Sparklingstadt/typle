@@ -36,9 +36,7 @@ export async function sendWeeklyReports({ db, origin, send = sendMail, now = new
 }): Promise<RunResult> {
   const until = Date.now() + budgetMs
   const result: RunResult = { sent: 0, empty: 0, failed: 0, left: false }
-  const day = now.toISOString().slice(0, 10)
-  const scope = process.env.TYPLE_MAIL_CAP_SCOPE ?? ''
-  const weekly = LIMITS.weeklyDaily(scope, day), daily = LIMITS.mailDaily(scope, day)
+  const daily = LIMITS.weeklyDaily(process.env.TYPLE_MAIL_CAP_SCOPE ?? '', now.toISOString().slice(0, 10))
 
   // No time zone is more than a day ahead of UTC, so no week that is over anywhere starts later than this.
   const latest = addDaysTo(zonedDay(now, 'UTC'), -6)
@@ -64,15 +62,9 @@ export async function sendWeeklyReports({ db, origin, send = sendMail, now = new
       const mail = weeklyReportMail(report, isLocale(locale) ? locale : defaultLocale, {
         home: `${origin}/home`, stop: `${origin}/unsubscribe#token=${stopToken}`, oneClick: `${origin}/api/unsubscribe?token=${stopToken}`,
       })
-      if (!(await countHit(db, weekly, now)).counted) { result.left = true; break }
-      if (!(await countHit(db, daily, now)).counted) {
-        await undoHit(db, weekly.key, now)
-        result.left = true
-        break
-      }
+      if (!(await countHit(db, daily, now)).counted) { result.left = true; break }
       // Taken before the mail goes, so that two runs at once cannot both send it.
       if (!await move(lastWeek, week)) {
-        await undoHit(db, weekly.key, now)
         await undoHit(db, daily.key, now)
         continue
       }

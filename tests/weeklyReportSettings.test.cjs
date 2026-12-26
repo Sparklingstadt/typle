@@ -85,6 +85,17 @@ test('turned on again, it starts with the week of that day and never goes back t
   assert.equal((await row(owner)).lastWeek, '2026-12-28')
 })
 
+test('a browser that cannot name its time zone can still turn it off and on', database, async () => {
+  const owner = await newUser()
+  await ask('PUT', owner, tokyo)
+  const unknown = { timeZone: 'Etc/Unknown' }
+  assert.equal(await enabled(await ask('PUT', owner, { ...unknown, enabled: false })), false)
+  assert.equal(await enabled(await ask('PUT', owner, { ...unknown, enabled: true })), true)
+  assert.equal((await row(owner)).timeZone, 'Asia/Tokyo')
+  const unseen = await newUser()
+  assert.equal(await enabled(await ask('PUT', unseen, { ...unknown, enabled: false })), false)
+})
+
 test('two first visits at once make one row', database, async () => {
   const owner = await newUser()
   const answers = await Promise.all([ask('PUT', owner, tokyo), ask('PUT', owner, tokyo)])

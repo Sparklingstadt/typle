@@ -47,7 +47,7 @@ v2.80.0 からです。どれも、`RESEND_API_KEY` と `TYPLE_MAIL_FROM` がな
 | `GET /api/weekly-report/send` | `Authorization: Bearer <CRON_SECRET>` が要る（違えば `401`）。答えは `200 { "sent": 1, "empty": 0, "failed": 0, "left": false }` で、送った数・練習がなかった数・失敗した数・次の日に残した人がいるか |
 
 - `/api/account/weekly-report` は、メールアドレスのアカウント（`email:…`）だけが使えます。ほかのログインは `403 forbiddenRequest`、未ログインは `401 loginRequired` です。
-- `PUT` は `Origin` が `AUTH_URL` のオリジンと同じで、`Content-Type` が JSON のときだけ受け付けます（違えば `403`）。知らない時間帯や余分な項目は `400` です。
+- `PUT` は `Origin` が `AUTH_URL` のオリジンと同じで、`Content-Type` が JSON のときだけ受け付けます（違えば `403`）。余分な項目は `400` です。知らない時間帯は、`enabled` があれば保存済みの時間帯のまま受け付け（どのブラウザーでも止められるように）、なければ `400` です。
 
 ID とパスワードのアカウントの API（`signup`・`verify`・`resend-verification`・`forgot-password`・`reset-password`・`forgot-id`・`change-password`・`me`）は v2.59.0 でなくしました（`404`）。
 

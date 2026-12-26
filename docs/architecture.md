@@ -62,7 +62,7 @@ Better Auth の `emailAndPassword` と `emailVerification` を使い、足りな
 - **コード**：集計 `src/lib/weeklyReport.ts`、文面 `src/server/weeklyReportMail.ts`（文言は `src/messages/<言語>/weeklyReport.json`）、送信 `src/server/weeklyReportRun.ts`、設定と配信停止 `src/server/weeklyReportSettings.ts`。リスト名と単語は、すべてエスケープして HTML に入れます。
 - **表 `typle_weekly_reports`**（マイグレーション `0045_weekly_reports`）：アカウントごとに1行で、オンかどうか・言語・時間帯・配信停止の値・済んだ週（月曜の日付）を持ちます。ユーザーを消すと一緒に消えます。行は、`src/components/WeeklyReportVisit.tsx` が画面から時間帯を届けたときに作ります。オフにした行は残すので、次に開いてもオンに戻りません。
 - **二重に送らない**：送る前に、済んだ週を進めます（同時に2回動いても、進められるのは片方だけです）。Resend が断ったときは戻して、次の日にまた試します。時間切れなど、届いたかわからないときは戻しません。
-- **送る数**：1日50通までで、全体の1日80通にも数えます。登録の確認と再設定のメールに、少なくとも30通を残すためです。Resend の無料プランは1日100通・月3,000通までです。
+- **送る数**：全体の1日80通に数え、その日の全部のメールが50通になったら止めます（`LIMITS.weeklyDaily`）。登録の確認と再設定のメールに、いつも30通を残すためです。残りは次の日に送ります。Resend の無料プランは1日100通・月3,000通までです。
 - **配信停止**：メールの `List-Unsubscribe` は `/api/unsubscribe?token=…` で、メールソフトが POST します（RFC 8058）。本文のリンクは `/unsubscribe#token=…` で、開くだけでは止まらず、ボタンで止まります。値でできるのは、このメールを止めることだけです。
 - **ログ**：失敗の種類だけを書き、アドレス・練習の内容・配信停止の値は書きません。関数のログに、送った数などは出ません（API の答えにあります）。
 

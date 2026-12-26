@@ -136,15 +136,20 @@ test('the reports over fifty wait for the next day', database, async () => {
   assert.ok(many.every(user => box.to(user).length === 1))
 })
 
-test('the reports stop when the mails of the day are used up, which leaves their own count alone', database, async () => {
-  const user = await account()
+test('the reports leave thirty mails of the day to the other mails', database, async () => {
+  const many = []
+  for (let n = 0; n < 16; n++) many.push(await account())
   const daily = LIMITS.mailDaily(scope, '2026-12-27')
-  for (let n = 0; n < daily.max; n++) await countHit(db, daily, MONDAY)
+  for (let n = 0; n < 35; n++) await countHit(db, daily, MONDAY)
   const { send, to } = outbox()
   const result = await run(send)
-  assert.deepEqual([result.sent, result.left, to(user).length], [0, true, 0])
-  assert.equal((await setting(user)).lastWeek, OLD)
-  assert.equal((await db.authLimit.findUnique({ where: { key: LIMITS.weeklyDaily(scope, '2026-12-27').key } })).count, 0)
+  assert.deepEqual([result.sent, result.left], [15, true])
+  const waiting = many.filter(user => to(user).length === 0)
+  assert.equal(waiting.length, 1)
+  assert.equal((await setting(waiting[0])).lastWeek, OLD)
+  // A reset of a password still gets its mail, thirty times.
+  for (let n = 0; n < 30; n++) assert.equal((await countHit(db, daily, MONDAY)).counted, true)
+  assert.equal((await countHit(db, daily, MONDAY)).counted, false)
 })
 
 test('a refused mail is tried again the next day, one that may have arrived is not', database, async () => {
