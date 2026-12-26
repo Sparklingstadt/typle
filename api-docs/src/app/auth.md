@@ -34,6 +34,21 @@
 `POST /api/account/signout-everywhere` は、盗まれたセッションを期限前に止める唯一の方法です。v2.54.0 までの `POST /api/auth/signout?everywhere=1` と `Authorization: Bearer` のアプリのトークンは、v2.55.0 でなくしました。
 :::
 
+## 週次レポートのメール
+
+v2.81.0 からです。どれも、`RESEND_API_KEY` と `TYPLE_MAIL_FROM` がなければ `404` です。
+
+| メソッドとパス | 内容 |
+|---|---|
+| `GET /api/account/weekly-report` | `200 { "enabled": true }`。まだ何も保存していなければ `true` |
+| `PUT /api/account/weekly-report` | 本文は `{ "timeZone": "Asia/Tokyo", "enabled": false }`。`enabled` を省くと、時間帯と画面の言語（Cookie `NEXT_LOCALE`）だけを保存し、オンかオフかは変えない（行がなければオンで作る）。答えは `GET` と同じ |
+| `POST /api/unsubscribe?token=…` | メールの `List-Unsubscribe` の URL。`Origin` もログインも要らず、本文は読まない。止めたら空の `200`。知らない値でも `200`、形が違えば `400` |
+| `GET /api/unsubscribe?token=…` | 何も変えずに `/unsubscribe#token=…` へ `303` で移す |
+| `GET /api/weekly-report/send` | `Authorization: Bearer <CRON_SECRET>` が要る（違えば `401`）。答えは `200 { "sent": 1, "empty": 0, "failed": 0, "left": false }` で、送った数・練習がなかった数・失敗した数・次の日に残した人がいるか |
+
+- `/api/account/weekly-report` は、メールアドレスのアカウント（`email:…`）だけが使えます。ほかのログインは `403 forbiddenRequest`、未ログインは `401 loginRequired` です。
+- `PUT` は `Origin` が `AUTH_URL` のオリジンと同じで、`Content-Type` が JSON のときだけ受け付けます（違えば `403`）。余分な項目は `400` です。知らない時間帯は、`enabled` があれば保存済みの時間帯のまま受け付け（どのブラウザーでも止められるように）、なければ `400` です。
+
 ID とパスワードのアカウントの API（`signup`・`verify`・`resend-verification`・`forgot-password`・`reset-password`・`forgot-id`・`change-password`・`me`）は v2.59.0 でなくしました（`404`）。
 
 ## 開発用のログイン

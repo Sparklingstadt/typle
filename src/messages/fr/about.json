@@ -46,7 +46,7 @@
   },
   "email": {
     "title": "Utilisation des adresses e-mail",
-    "text": "Si vous vous inscrivez avec une adresse e-mail, elle sert uniquement à confirmer l’inscription, à réinitialiser votre mot de passe et à vous connecter. Les e-mails sont envoyés par un service appelé Resend. Si vous vous connectez avec GitHub, votre adresse e-mail GitHub n’est pas enregistrée."
+    "text": "Si vous vous inscrivez avec une adresse e-mail, elle sert à confirmer l’inscription, à réinitialiser votre mot de passe, à vous connecter et à vous envoyer le bilan hebdomadaire. Vous pouvez arrêter ce bilan dans les paramètres. Les e-mails sont envoyés par un service appelé Resend. Si vous vous connectez avec GitHub, votre adresse e-mail GitHub n’est pas enregistrée."
   },
   "analytics": {
     "title": "Statistiques de visite",

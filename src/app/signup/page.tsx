@@ -19,5 +19,6 @@ export default async function SignUp({ searchParams }: { searchParams: Promise<{
   return <PageMain width="narrow">
     <PageHeader title={t('title')} description={t('description')} />
     <ClientMessages namespaces={['auth']}><SignUpForm returnTo={returnPath(returnTo)} /></ClientMessages>
+    <p className="mt-6 max-w-sm text-xs text-muted-foreground">{t('weeklyReport')}</p>
   </PageMain>
 }

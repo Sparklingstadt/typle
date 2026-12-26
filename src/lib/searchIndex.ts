@@ -26,7 +26,7 @@ export const INDEXED_PATHS: readonly { path: string; changeFrequency: SitemapEnt
 
 // The sign-in page and the pages of the email login are noindex in their own metadata and are not listed above: robots.txt does not block them, so that a crawler can read
 // the noindex.
-export const ACCOUNT_PATHS: readonly string[] = ['/signin', '/signup', '/verified', '/forgot-password', '/reset-password']
+export const ACCOUNT_PATHS: readonly string[] = ['/signin', '/signup', '/verified', '/forgot-password', '/reset-password', '/unsubscribe']
 
 // The development login and the backend have nothing for a search result.
 export const DISALLOWED_PATHS: readonly string[] = ['/local-login', '/api/']

@@ -12,7 +12,8 @@ import zhTW from '../messages/zh-TW/mail.json'
 
 const texts: Record<Locale, typeof ja> = { ja, en, 'zh-CN': zhCN, 'zh-TW': zhTW, ru, fr }
 
-export type Mail = { subject: string, text: string }
+/** html, when given, is what mail programs show instead of text; headers are added to the mail's own. */
+export type Mail = { subject: string, text: string, html?: string, headers?: Record<string, string> }
 
 const mail = (kind: keyof typeof ja) => (locale: Locale, link: string): Mail => {
   const { subject, body } = texts[locale][kind]
@@ -38,22 +39,27 @@ export function mailLocale(request: Request | undefined): Locale {
 
 const RESEND_URL = 'https://api.resend.com/emails'
 
+/** Resend answered that it did not take the mail, so it was not sent. Any other failure leaves that open. */
+export class MailRefused extends Error {
+  constructor(readonly status: number) { super(`mail was not sent: Resend answered ${status}`) }
+}
+
 /**
- * Sends a plain-text mail with Resend (RESEND_API_KEY, from TYPLE_MAIL_FROM; TYPLE_RESEND_URL replaces the endpoint in
+ * Sends a mail with Resend (RESEND_API_KEY, from TYPLE_MAIL_FROM; TYPLE_RESEND_URL replaces the endpoint in
  * tests). Throws when either is not set or Resend does not answer 2xx. The error tells only the status, never the
  * mail, so that a report of it cannot carry an address or a link's token.
  */
-export async function sendMail(to: string, { subject, text }: Mail): Promise<void> {
+export async function sendMail(to: string, { subject, text, html, headers }: Mail): Promise<void> {
   const key = process.env.RESEND_API_KEY
   const from = process.env.TYPLE_MAIL_FROM
   if (!key || !from) throw new Error('mail is not configured')
   const response = await fetch(process.env.TYPLE_RESEND_URL || RESEND_URL, {
     method: 'POST',
     headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },
-    body: JSON.stringify({ from, to: [to], subject, text }),
+    body: JSON.stringify({ from, to: [to], subject, text, html, headers }),
     signal: AbortSignal.timeout(10_000),
   })
   // Drain the body so that the connection can be reused.
   await response.arrayBuffer().catch(() => undefined)
-  if (!response.ok) throw new Error(`mail was not sent: Resend answered ${response.status}`)
+  if (!response.ok) throw new MailRefused(response.status)
 }

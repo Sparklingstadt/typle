@@ -4,7 +4,7 @@ const assert = require('node:assert/strict')
 const http = require('node:http')
 const { emailLoginConfigured } = require('../src/lib/emailLogin.ts')
 const { locales } = require('../src/i18n/config.ts')
-const { verifyMail, resetMail, registeredMail, sendMail, mailLocale } = require('../src/server/mail.ts')
+const { verifyMail, resetMail, registeredMail, sendMail, mailLocale, MailRefused } = require('../src/server/mail.ts')
 
 // The mails of the email login (src/server/mail.ts): their texts in every language, and sending them with Resend.
 const link = 'https://typle.example/secret-link'
@@ -76,5 +76,21 @@ test('a refused mail fails without telling the address, the text or the link', a
       assert.doesNotMatch(`${error.stack}`, /someone|Subject|secret-link|test-key/)
       return true
     })
+  })
+})
+
+test('the HTML and the headers of a mail are sent when it has them', async () => {
+  await withResend(200, async seen => {
+    const mail = { subject: 'S', text: 'T', html: '<p>T</p>', headers: { 'List-Unsubscribe': '<https://typle.example/stop>' } }
+    await sendMail('a@example.com', mail)
+    assert.deepEqual(seen[0].mail, { from: 'Typle <no-reply@example.com>', to: ['a@example.com'], ...mail })
+  })
+})
+
+test('a refusal of Resend is told apart from a mail that may have arrived', async () => {
+  await withResend(429, async () => {
+    await assert.rejects(sendMail('a@example.com', { subject: 'S', text: 'T' }), error => error instanceof MailRefused && error.status === 429)
+    process.env.TYPLE_RESEND_URL = 'http://127.0.0.1:1/emails'
+    await assert.rejects(sendMail('a@example.com', { subject: 'S', text: 'T' }), error => !(error instanceof MailRefused))
   })
 })

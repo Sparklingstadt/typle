@@ -100,6 +100,8 @@ model AuthUser {
   sessions AuthSession[]
   accounts AuthAccount[]
 
+  weeklyReport WeeklyReportSetting?
+
   @@map("typle_auth_users")
 }
 
@@ -151,4 +153,21 @@ model AuthVerification {
 
   @@index([identifier], map: "typle_auth_verifications_identifier_idx")
   @@map("typle_auth_verifications")
+}
+
+// Whether an account of the email login gets the weekly report mail (src/server/weeklyReportSettings.ts), and in which
+// language and time zone. stopToken is the value in the mail's link that stops it; lastWeek is the Monday (YYYY-MM-DD)
+// of the latest week that is done with.
+model WeeklyReportSetting {
+  ownerId   String   @id @map("owner_id")
+  enabled   Boolean  @default(true)
+  locale    String
+  timeZone  String   @map("time_zone")
+  stopToken String   @unique @default(dbgenerated("gen_random_uuid()")) @map("stop_token") @db.Uuid
+  lastWeek  String   @map("last_week")
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  user AuthUser @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+
+  @@map("typle_weekly_reports")
 }

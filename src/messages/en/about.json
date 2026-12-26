@@ -46,7 +46,7 @@
   },
   "email": {
     "title": "How email addresses are used",
-    "text": "If you sign up with an email address, it is used only to confirm your sign-up, to reset your password and to sign you in. The emails are sent through a service called Resend. When you sign in with GitHub, your GitHub email address is not saved."
+    "text": "If you sign up with an email address, it is used to confirm your sign-up, to reset your password, to sign you in and to send you the weekly report. You can stop the weekly report in the settings. The emails are sent through a service called Resend. When you sign in with GitHub, your GitHub email address is not saved."
   },
   "analytics": {
     "title": "Analytics",

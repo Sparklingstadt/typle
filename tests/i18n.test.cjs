@@ -44,8 +44,9 @@ test('every language has the same message files and keys as Japanese', () => {
 test('every message file is part of the message type', () => {
   const types = fs.readFileSync(path.join(__dirname, '../src/i18n/messageTypes.ts'), 'utf8')
   const listed = [...types.matchAll(/from '@\/messages\/ja\/(\w+)\.json'/g)].map(match => `${match[1]}.json`)
-  // mail.json is read by src/server/mail.ts itself: no screen shows it.
-  assert.deepEqual(listed.sort(), namespaces.filter(file => file !== 'mail.json').sort())
+  // These are read by the server's mails themselves (src/server/mail.ts, src/server/weeklyReportMail.ts): no screen shows them.
+  const mails = ['mail.json', 'weeklyReport.json']
+  assert.deepEqual(listed.sort(), namespaces.filter(file => !mails.includes(file)).sort())
 })
 
 test('messages are valid ICU and use the same placeholders in every language', () => {
