@@ -1,4 +1,4 @@
-import { timingSafeEqual } from 'node:crypto'
+import { cronAuthorized } from './cron'
 import type { Db } from './database'
 import { DEMO_USER } from './demoLogin'
 import { demoWorkspace } from './demoWorkspace'
@@ -28,14 +28,6 @@ export async function resetDemoWorkspace(db: Db, now = new Date(), owner = DEMO_
       if (!(error instanceof Conflict) || attempt >= ATTEMPTS) throw error
     }
   }
-}
-
-/** Whether authorization is `Bearer <secret>`, compared in constant time. A blank secret matches nothing. */
-function cronAuthorized(authorization: string | null, secret: string | undefined): boolean {
-  if (!secret || !authorization) return false
-  const given = Buffer.from(authorization)
-  const wanted = Buffer.from(`Bearer ${secret}`)
-  return given.length === wanted.length && timingSafeEqual(given, wanted)
 }
 
 /**

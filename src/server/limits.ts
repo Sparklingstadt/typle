@@ -24,6 +24,9 @@ export const LIMITS = {
    */
   mailDaily: (scope: string, day: string): Limit =>
     ({ key: `mail:global:${scope ? `${scope}:` : ''}${day}`, max: 80, windowSeconds: 24 * 60 * 60 }),
+  /** The weekly reports of a UTC day, counted in mailDaily too: they leave at least 30 mails for confirming and resetting. */
+  weeklyDaily: (scope: string, day: string): Limit =>
+    ({ key: `mail:weekly:${scope ? `${scope}:` : ''}${day}`, max: 50, windowSeconds: 24 * 60 * 60 }),
 }
 
 /** The eight 16-bit groups of an IPv6 address that isIPv6 accepts (a zone after % is left out). */
