@@ -28,13 +28,13 @@ test('a first login adds the browser data to the account, once, and leaves the b
     await page.goto('/records')
     await expect(page.getByRole('listitem').filter({ hasText: 'Guest list' })).toHaveCount(1)
     await expect(offer(page)).toHaveCount(0)
-    await page.goto('/devices')
+    await page.goto('/settings/devices')
     await expect(page.getByRole('heading', { name: 'Guest Mac', exact: true })).toBeVisible()
     await withDatabase(async pool => {
       expect((await pool.query('SELECT record_id FROM typle_records WHERE owner_id = $1', [account])).rows).toEqual([{ record_id: 'guest-run' }])
     })
     expect(await page.evaluate(name => localStorage.getItem(name), key)).toBe(guest)
-    await page.goto('/settings')
+    await page.goto('/settings/general')
     await expect(page.getByRole('button', { name: 'すべての端末からログアウト' })).toBeVisible()
     await expect(offer(page)).toHaveCount(0)
   } finally { await deleteWorkspace(account) }
@@ -54,7 +54,7 @@ test('「あとで」 puts the offer away except on the settings page, and it fi
     await page.reload()
     await expect(page.getByRole('heading', { name: '単語パック', level: 1 })).toBeVisible()
     await expect(offer(page)).toHaveCount(0)
-    await page.goto('/settings')
+    await page.goto('/settings/general')
     await expect(offer(page)).toBeVisible()
     await expect(offer(page).getByRole('button', { name: 'あとで' })).toHaveCount(0)
   } finally { await deleteWorkspace(account) }
@@ -65,7 +65,7 @@ test('a failed import says so, saves nothing and can be tried again', async ({ p
   try {
     await seed(page)
     await signIn(context, account)
-    await page.goto('/settings')
+    await page.goto('/settings/general')
     await page.route('**/api/workspace', route => route.request().method() === 'PUT' ? route.fulfill({ status: 503, json: { error: 'workspaceSaveFailed' } }) : route.fallback())
     await offer(page).getByRole('button', { name: 'アカウントに取り込む' }).click()
     await expect(offer(page).getByRole('alert')).toBeVisible()
@@ -77,11 +77,11 @@ test('a failed import says so, saves nothing and can be tried again', async ({ p
 
 test('the offer is not made without a login, or to the shared demo account', async ({ page, context }) => {
   await seed(page)
-  await page.goto('/settings')
+  await page.goto('/settings/general')
   await expect(page.getByRole('button', { name: 'ログイン' }).or(page.getByRole('link', { name: 'ログイン' })).first()).toBeVisible()
   await expect(offer(page)).toHaveCount(0)
   await signIn(context, 'demo:shared', 'デモアカウント')
-  await page.goto('/settings')
+  await page.goto('/settings/general')
   await expect(page.getByText('デモアカウントは見学に来た方みんなで使っているため')).toBeVisible()
   await expect(offer(page)).toHaveCount(0)
 })

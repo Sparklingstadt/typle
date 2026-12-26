@@ -184,9 +184,9 @@ for (const colorScheme of ['light', 'dark'] as const) {
 const pages: { name: string, path: string, ready: (page: Page) => Promise<void>, dark?: boolean, mask?: (page: Page) => Locator[] }[] = [
   { name: 'home', path: '/home', dark: true, ready: page => expect(page.getByRole('heading', { level: 1 })).toBeVisible() },
   { name: 'words', path: '/words?list=basics', ready: page => expect(page.getByText('experience', { exact: true }).first()).toBeVisible() },
-  { name: 'devices', path: '/devices', ready: page => expect(page.getByRole('heading', { name: 'HHKB', exact: true })).toBeVisible() },
-  { name: 'settings', path: '/settings', ready: page => expect(page.getByRole('heading', { level: 1 })).toBeVisible() },
-  { name: 'input', path: '/input', ready: page => expect(page.getByRole('heading', { level: 1 })).toBeVisible() },
+  { name: 'devices', path: '/settings/devices', ready: page => expect(page.getByRole('heading', { name: 'HHKB', exact: true })).toBeVisible() },
+  { name: 'settings', path: '/settings/general', ready: page => expect(page.getByRole('heading', { level: 1 })).toBeVisible() },
+  { name: 'input', path: '/settings/input', ready: page => expect(page.getByRole('heading', { level: 1 })).toBeVisible() },
   { name: 'pack-create', path: '/packs/create', ready: page => expect(page.getByRole('heading', { level: 1 })).toBeVisible() },
   { name: 'landing', path: '/', ready: page => expect(page.getByRole('heading', { level: 1 })).toBeVisible(),
     // The numbers of official lists grow with every pack added; they are painted over.
@@ -304,7 +304,7 @@ test.describe('signed in', () => {
   })
 
   test('the general settings show the account', async ({ page }) => {
-    await open(page, '/settings')
+    await open(page, '/settings/general')
     // The account's section comes once the session is read.
     await expect(page.getByRole('region', { name: 'ログイン中の端末', exact: true })).toBeVisible()
     await expect(page.getByRole('button', { name: 'アカウントメニュー', exact: true })).toBeVisible()
@@ -355,7 +355,7 @@ test('a save the browser refuses keeps the draft and says why', async ({ page })
 
 // Another display language: English, chosen on the general settings and kept in this browser.
 async function useEnglish(page: Page) {
-  await open(page, '/settings')
+  await open(page, '/settings/general')
   await page.locator('label').filter({ has: page.locator('span[lang]', { hasText: 'English' }) }).click()
   await expect(page.getByRole('heading', { level: 1, name: 'General' })).toBeVisible()
 }

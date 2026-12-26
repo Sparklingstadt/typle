@@ -35,7 +35,7 @@ export default function DeviceMenu({ devices, device, locked, onChange, onOpenCh
       </DropdownMenuRadioGroup>
       <DropdownMenuSeparator />
       <DropdownMenuItem asChild variant="inset">
-        <Link href="/devices"><Monitor className="absolute left-2.5 size-4" aria-hidden="true" />{t('manage')}</Link>
+        <Link href="/settings/devices"><Monitor className="absolute left-2.5 size-4" aria-hidden="true" />{t('manage')}</Link>
       </DropdownMenuItem>
     </DropdownMenuContent>
   </DropdownMenu>

@@ -40,7 +40,7 @@ test('guest can create, import, export, edit, practice, manage devices and delet
   await page.getByRole('button', { name: 'Guest saved のその他の操作', exact: true }).click()
   await page.getByRole('menuitem', { name: 'CSVエクスポート', exact: true }).click()
   expect((await download).suggestedFilename()).toBe('Guest saved.csv')
-  await page.goto('/devices')
+  await page.goto('/settings/devices')
   await addDevice(page, 'Guest Mac')
   await expect(page.getByRole('heading', { name: 'Guest Mac', exact: true })).toBeVisible()
   await page.reload()
@@ -115,7 +115,7 @@ test('GitHub session uses a separate workspace and signing out restores guest da
   await page.route(API, route => endpointOf(route.request()) === 'GET /api/workspace'
     ? route.fulfill({ json: { accountId: 'github:123', revision: 1, lists: [], packs: null, devices: [], interests: [] } })
     : route.fallback())
-  await page.goto('/devices')
+  await page.goto('/settings/devices')
   await addDevice(page, 'Local only')
   await expect(page.getByRole('heading', { name: 'Local only', exact: true })).toBeVisible()
   const before = await page.evaluate(key => localStorage.getItem(key), key)
@@ -130,9 +130,9 @@ test('GitHub session uses a separate workspace and signing out restores guest da
 })
 
 test('guest changes propagate between tabs and deleted storage resets the workspace', async ({ page, context }) => {
-  await page.goto('/devices')
+  await page.goto('/settings/devices')
   const other = await context.newPage()
-  await other.goto('/devices')
+  await other.goto('/settings/devices')
   await expect(other.getByRole('heading', { name: '端末はまだ登録されていません', exact: true })).toBeVisible()
   await addDevice(page, 'Shared tab device')
   await expect(other.getByRole('heading', { name: 'Shared tab device', exact: true })).toBeVisible()

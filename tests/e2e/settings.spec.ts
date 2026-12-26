@@ -11,7 +11,7 @@ test('the display language switches the whole screen at once and is remembered',
   await page.emulateMedia({ colorScheme: 'dark' })
   await page.goto('/home')
   await page.getByRole('navigation', { name: 'メインナビゲーション' }).getByRole('link', { name: '設定', exact: true }).click()
-  await expect(page).toHaveURL(/\/settings$/)
+  await expect(page).toHaveURL(/\/settings\/general$/)
   await expect(page.getByRole('heading', { level: 1, name: '一般' })).toBeVisible()
   const languages = page.getByRole('group', { name: '表示言語' })
   await expect(languages.getByRole('radio')).toHaveCount(6)
@@ -28,11 +28,11 @@ test('the display language switches the whole screen at once and is remembered',
 
   await page.reload()
   await expect(page.getByRole('group', { name: 'Display language' }).getByRole('radio', { name: /English/ })).toBeChecked()
-  await page.goto('/devices')
+  await page.goto('/settings/devices')
   await expect(page.getByRole('heading', { level: 1, name: 'Devices' })).toBeVisible()
 
   for (const [name, heading, lang] of [['简体中文', '通用', 'zh-CN'], ['繁體中文', '一般', 'zh-TW'], ['Русский', 'Общие', 'ru'], ['Français', 'Général', 'fr']]) {
-    await page.goto('/settings')
+    await page.goto('/settings/general')
     await choose(page, name)
     await expect(page.getByRole('heading', { level: 1, name: heading })).toBeVisible()
     await expect(page.locator('html')).toHaveAttribute('lang', lang)

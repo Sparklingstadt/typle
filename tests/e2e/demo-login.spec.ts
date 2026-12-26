@@ -29,7 +29,7 @@ test('the demo account is not offered signing out of every device', async ({ pag
   await page.goto('/signin')
   await page.getByRole('button', { name: 'デモアカウントで試す' }).click()
   await expect(page).toHaveURL(/\/home$/)
-  await page.goto('/settings')
+  await page.goto('/settings/general')
   await expect(page.getByText('すべての端末からのログアウトはできません', { exact: false })).toBeVisible()
   await expect(page.getByRole('button', { name: 'すべての端末からログアウト' })).toHaveCount(0)
 })

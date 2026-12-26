@@ -167,10 +167,10 @@ test('the settings change the password, which ends the other sessions but not th
   await signIn(second, PASSWORD)
   await expect(accountMenu(second)).toBeVisible()
 
-  await page.goto('/settings')
+  await page.goto('/settings/general')
   const tabs = page.getByRole('main').getByRole('navigation', { name: '設定' })
   await tabs.getByRole('link', { name: 'パスワード', exact: true }).click()
-  await expect(page).toHaveURL(/\/password$/)
+  await expect(page).toHaveURL(/\/settings\/password$/)
   await expect(page.getByRole('heading', { level: 1, name: 'パスワード' })).toBeVisible()
   await expect(tabs.getByRole('link', { name: 'パスワード', exact: true })).toHaveAttribute('aria-current', 'page')
   const submit = page.getByRole('button', { name: '変更する', exact: true })
@@ -199,14 +199,14 @@ test('the settings change the password, which ends the other sessions but not th
   await field(page, '新しいパスワード').fill(PASSWORD)
   await submit.click()
   await expect(page.getByText('パスワードを変更するには、ログインしてください。')).toBeVisible()
-  await expect(page.getByRole('link', { name: 'ログイン画面へ', exact: true })).toHaveAttribute('href', '/signin?returnTo=%2Fpassword')
+  await expect(page.getByRole('link', { name: 'ログイン画面へ', exact: true })).toHaveAttribute('href', '/signin?returnTo=%2Fsettings%2Fpassword')
 })
 
 test('without a password of Typle there is no password tab, and the page says why', async ({ page }) => {
-  await page.goto('/password')
+  await page.goto('/settings/password')
   await expect(page.getByText('パスワードを変更するには、ログインしてください。')).toBeVisible()
   await expect(page.getByRole('main').getByRole('link', { name: 'パスワード', exact: true })).toHaveCount(0)
-  await page.goto('/signin?returnTo=%2Fpassword')
+  await page.goto('/signin?returnTo=%2Fsettings%2Fpassword')
   await page.getByRole('button', { name: 'デモアカウントで試す' }).click()
   await expect(page.getByText('このアカウントには、Typle のパスワードがありません。')).toBeVisible()
   await expect(page.getByRole('main').getByRole('link', { name: 'パスワード', exact: true })).toHaveCount(0)
@@ -238,7 +238,7 @@ test('fields filled without an input event still sign in', async ({ page }) => {
 })
 
 test('the pages of the email login keep out of search results', async ({ request }) => {
-  for (const path of ['/signup', '/verified', '/forgot-password', '/reset-password', '/password']) {
+  for (const path of ['/signup', '/verified', '/forgot-password', '/reset-password', '/settings/password']) {
     const response = await request.get(path)
     expect(response.status(), path).toBe(200)
     expect(await response.text(), path).toContain('<meta name="robots" content="noindex, follow"/>')
