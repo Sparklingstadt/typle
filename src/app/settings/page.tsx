@@ -3,6 +3,7 @@ import { getTranslations } from 'next-intl/server'
 import SectionTabs from '@/components/SectionTabs'
 import LanguageSettings from '@/components/Settings/LanguageSettings'
 import SessionSettings from '@/components/Settings/SessionSettings'
+import WeeklyReportSettings from '@/components/Settings/WeeklyReportSettings'
 import { PageMain } from '@/components/ui/page-layout'
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -20,6 +21,7 @@ export default async function Settings() {
     </header>
     <div className="space-y-6">
       <LanguageSettings />
+      <WeeklyReportSettings />
       <SessionSettings />
     </div>
   </PageMain>

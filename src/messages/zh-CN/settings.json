@@ -11,6 +11,14 @@
     "changed": "显示语言已更改为{language}。",
     "failed": "无法更改显示语言。请重试。"
   },
+  "weeklyReport": {
+    "heading": "每周报告",
+    "description": "每周通过电子邮件发送上周练习的总结。没有练习的那一周不会发送。",
+    "label": "接收每周报告",
+    "hint": "将发送到您注册时使用的电子邮件地址。",
+    "loadFailed": "无法加载此设置。请重新打开页面。",
+    "failed": "无法保存。请重试。"
+  },
   "sessions": {
     "heading": "已登录的设备",
     "description": "在此账号已登录的所有设备上退出登录：此浏览器、其他浏览器，以及 iPad、Mac、Android 和 Windows 应用。在设备丢失或怀疑他人使用了你的账号时使用。任何设备上的登录都会在 30 天后失效。",

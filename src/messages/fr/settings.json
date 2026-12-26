@@ -11,6 +11,14 @@
     "changed": "La langue d’affichage est maintenant : {language}.",
     "failed": "Impossible de changer la langue d’affichage. Veuillez réessayer."
   },
+  "weeklyReport": {
+    "heading": "Bilan hebdomadaire",
+    "description": "Chaque semaine, nous vous envoyons par e-mail un résumé de vos entraînements de la semaine précédente. Rien n’est envoyé après une semaine sans entraînement.",
+    "label": "Recevoir le bilan hebdomadaire",
+    "hint": "Il est envoyé à l’adresse e-mail de votre inscription.",
+    "loadFailed": "Impossible de charger ce réglage. Veuillez rouvrir la page.",
+    "failed": "Impossible d’enregistrer. Veuillez réessayer."
+  },
   "sessions": {
     "heading": "Appareils connectés",
     "description": "Déconnectez ce compte de tous les appareils où il est connecté : ce navigateur, les autres navigateurs et les applications iPad, Mac, Android et Windows. Utilisez cette option si vous perdez un appareil ou pensez que quelqu’un d’autre a utilisé votre compte. Toute connexion prend fin après 30 jours, sur tous les appareils.",

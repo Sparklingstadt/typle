@@ -7,6 +7,7 @@ import Navbar from "@/components/Navbar/Navbar";
 import WebAnalytics from "@/components/WebAnalytics";
 import AuthProvider from "@/components/AuthProvider";
 import GuestImport from "@/components/GuestImport";
+import WeeklyReportVisit from "@/components/WeeklyReportVisit";
 import { WorkspaceProvider } from "@/hooks/useWordLists";
 import { THEME_BOOTSTRAP_SCRIPT } from "@/lib/theme/bootstrap";
 import { openGraphLocales } from "@/i18n/config";
@@ -68,6 +69,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
       <body className="bg-muted/40 font-sans text-foreground antialiased">
       <ClientMessages>
       <AuthProvider>
+      <WeeklyReportVisit />
       <WorkspaceProvider>
       <Navbar />
       <div className="flex min-h-[calc(100dvh-3.5rem)]">

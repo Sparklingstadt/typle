@@ -11,6 +11,14 @@
     "changed": "The display language is now {language}.",
     "failed": "Could not change the display language. Please try again."
   },
+  "weeklyReport": {
+    "heading": "Weekly report",
+    "description": "We email you a summary of last week’s practice every week. Nothing is sent after a week without practice.",
+    "label": "Get the weekly report",
+    "hint": "It goes to the email address you signed up with.",
+    "loadFailed": "Could not load this setting. Please reopen the page.",
+    "failed": "Could not save. Please try again."
+  },
   "sessions": {
     "heading": "Signed-in devices",
     "description": "Sign this account out of every device it is signed in on: this browser, other browsers, and the iPad, Mac, Android and Windows apps. Use this if you lose a device or think someone else has used your account. Every sign-in ends after 30 days on any device.",
