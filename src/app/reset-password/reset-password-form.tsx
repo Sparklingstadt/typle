@@ -38,9 +38,9 @@ export default function ResetPasswordForm() {
   return <form className="max-w-sm space-y-4" method="post" noValidate onSubmit={async event => {
     event.preventDefault()
     if (busy) return
-    const short = passwordProblem(password)
-    setProblem(short ? t('passwordLength') : '')
-    if (short) return
+    const weak = passwordProblem(password)
+    setProblem(weak ? t('passwordRule') : '')
+    if (weak) return
     if (!token.current) { setState('badLink'); return }
     setState('busy')
     try { setState(await resetPassword(token.current, password)) } catch { setState('failed') }

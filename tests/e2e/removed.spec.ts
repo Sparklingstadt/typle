@@ -14,7 +14,7 @@ test('an /api/auth path that the logins do not use is not found', async ({ page 
     expect(response.status(), path).toBe(404)
     expect(await response.json(), path).toEqual({ error: 'notFound' })
   }
-  for (const path of ['/api/auth/token', '/api/auth/revoke-sessions', '/api/auth/change-password', '/api/auth/change-email',
+  for (const path of ['/api/auth/token', '/api/auth/revoke-sessions', '/api/auth/verify-password', '/api/auth/change-email',
     '/api/auth/update-user', '/api/auth/delete-user', '/api/auth/link-social', '/api/auth/get-session']) {
     const response = await page.request.post(path, { headers: { Origin: origin }, data: {} })
     expect(response.status(), path).toBe(404)

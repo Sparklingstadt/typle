@@ -12,6 +12,7 @@ export const PAGE_TITLES = {
   words: "nav.links.words",
   devices: "nav.links.devices",
   interests: "nav.links.interests",
+  password: "nav.links.password",
   createList: "wordLists.page.createTitle",
   catalog: "wordLists.catalog.title",
   createPack: "wordLists.packEditor.createTitle",

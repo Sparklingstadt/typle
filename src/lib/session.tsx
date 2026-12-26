@@ -199,6 +199,19 @@ export async function resetPassword(token: string, password: string): Promise<'d
 }
 
 /**
+ * Changes the password of the signed-in account of the email login, and ends its other sessions; this browser gets a new
+ * one. 'refused' does not tell a wrong current password from a pause after failures; 'signedOut' when the session has
+ * ended. Rejects otherwise.
+ */
+export async function changePassword(currentPassword: string, newPassword: string): Promise<'done' | 'refused' | 'signedOut'> {
+  const { status, code } = await askEmailLogin('/change-password', { currentPassword, newPassword })
+  if (status === 200) return 'done'
+  if (status === 401) return 'signedOut'
+  if (code === 'INVALID_PASSWORD') return 'refused'
+  throw new Error(`password change answered ${status}`)
+}
+
+/**
  * Signs in with the development login (POST /api/auth/sign-in/local, only answered while it is on). Rejects when it is
  * refused or does not answer with a user.
  */

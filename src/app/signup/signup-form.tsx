@@ -6,7 +6,7 @@ import { Button } from '@/components/ui/button'
 import { passwordProblem, realEmail } from '@/lib/emailLogin'
 import { signUpWithEmail } from '@/lib/session'
 
-// Signing up: the form of the address and the length of the password are checked here first. The answer is the same for an
+// Signing up: the form of the address and the rule of the password are checked here first. The answer is the same for an
 // address that has an account already (its mail says so), so the page only says that a mail was sent.
 export default function SignUpForm({ returnTo }: { returnTo: string }) {
   const t = useTranslations('auth')
@@ -27,9 +27,9 @@ export default function SignUpForm({ returnTo }: { returnTo: string }) {
     if (busy) return
     setFailure(null)
     const address = realEmail(email)
-    const short = passwordProblem(password)
-    setProblems({ email: address ? undefined : t('emailFormat'), password: short ? t('passwordLength') : undefined })
-    if (!address || short) return
+    const weak = passwordProblem(password)
+    setProblems({ email: address ? undefined : t('emailFormat'), password: weak ? t('passwordRule') : undefined })
+    if (!address || weak) return
     setBusy(true)
     try {
       if (await signUpWithEmail(address, password, returnTo) === 'sent') setSentTo(address)

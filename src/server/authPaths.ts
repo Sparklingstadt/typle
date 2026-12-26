@@ -3,7 +3,7 @@ import { APIError, createAuthMiddleware } from 'better-auth/api'
 import { refuse } from './response'
 
 // The paths under /api/auth that are answered over HTTP. Better Auth serves many more endpoints than the app uses
-// (password changes, session lists, account linking, user updates and deletion); every one not listed here
+// (session lists, account linking, user updates and deletion); every one not listed here
 // answers 404, as an unknown /api/auth path did with Auth.js. The app's server code still calls any of them through
 // auth.api, which no HTTP request reaches.
 
@@ -34,6 +34,8 @@ const EMAIL_LOGIN: ReadonlySet<string> = new Set([
   // The reset link leads to the app's own page, so Better Auth's redirect (GET /reset-password/<token>) is not used.
   'POST /request-password-reset',
   'POST /reset-password',
+  // The settings' password page, for who is signed in with this login.
+  'POST /change-password',
 ])
 
 /** Whether method and pathname (the URL's, as received) are one /api/auth answers. */

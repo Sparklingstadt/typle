@@ -5,8 +5,8 @@ import type nav from "@/messages/ja/nav.json"
 type LinkName = keyof typeof nav.links
 type SectionName = keyof typeof nav.sections
 
-/** Pages that share one row of the sidebar, which opens the first of them; they link to each other with SectionTabs. */
-export const sections: Record<SectionName, { name: LinkName; path: string }[]> = {
+/** Pages that share one row of the sidebar, which opens the first of them; they link to each other with SectionTabs. One of emailLogin is a tab only for an account of the email login. */
+export const sections: Record<SectionName, { name: LinkName; path: string; emailLogin?: boolean }[]> = {
   records: [
     { name: "records", path: "/records" },
     { name: "rankings", path: "/rankings" },
@@ -16,6 +16,7 @@ export const sections: Record<SectionName, { name: LinkName; path: string }[]> =
     { name: "input", path: "/input" },
     { name: "interests", path: "/interests" },
     { name: "devices", path: "/devices" },
+    { name: "password", path: "/password", emailLogin: true },
   ],
 }
 
