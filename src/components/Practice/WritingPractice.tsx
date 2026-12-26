@@ -23,11 +23,14 @@ export type WritingRun = { index: number; device?: PracticeDevice }
 // The body of the practice card in Typle Writing: the word as a model, a field the OS handwriting input writes into (or,
 // for languages the app reads itself, its own handwriting pad), 判定 and 飛ばす. Remounted (key) for every new run, so
 // each starts afresh.
-export default function WritingPractice({ list, listName, records, addRecord, device, review = false, statsVisible, onRun, onRestart, onReview, onChooseList }: {
+export default function WritingPractice({ list, listName, records, allLists, guest, addRecord, device, review = false, statsVisible, onRun, onRestart, onReview, onChooseList }: {
   list: SavedWordList
   listName: string
   // The list's records; the result compares the run with its writing records only.
   records: SavedWordList['records']
+  // For the result: every list of the workspace, and whether it is saved only in this browser.
+  allLists: SavedWordList[]
+  guest: boolean
   addRecord: RecordSave
   device?: PracticeDevice
   // A review of words missed last time: practised like any run, but not recorded.
@@ -54,7 +57,7 @@ export default function WritingPractice({ list, listName, records, addRecord, de
 
   const progress = <PracticeProgress index={session.index} total={words.length} finished={finished} />
   if (finished) return <>{progress}<PracticeResult mode="writing" listName={listName} words={words} mistakes={session.wordMistakes} review={review} result={result} correct={session.attempts - session.mistakes}
-    speed={typingSpeed(session, 0)} device={practiceDevice} record={record} records={records} saveState={saveState}
+    speed={typingSpeed(session, 0)} device={practiceDevice} record={record} records={records} allLists={allLists} guest={guest} saveState={saveState}
     onRestart={onRestart} onReview={onReview} onRetry={retrySave} onChooseList={onChooseList} /></>
 
   return <>

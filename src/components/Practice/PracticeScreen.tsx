@@ -47,9 +47,11 @@ function weakReview(wordLists: SavedWordList[], listId: string | null, weak: boo
 }
 
 // The practice card, its list choosers and its confirmations. Remounted per account, so nothing carries over between them.
-export default function PracticeScreen({ wordLists, packs, listId, weak = false, error, addRecord, saveWeakReview, devices, accountId }: {
+export default function PracticeScreen({ wordLists, packs, listId, weak = false, error, addRecord, saveWeakReview, devices, accountId, guest }: {
   devices: PracticeDevice[]
   accountId: string
+  // Not signed in: the workspace is saved only in this browser.
+  guest: boolean
   wordLists: SavedWordList[]
   packs: WordPack[]
   listId: string | null
@@ -166,12 +168,12 @@ export default function PracticeScreen({ wordLists, packs, listId, weak = false,
           <ModeToggle options={WRITING_CHOICES} value={writingChoice} onChange={requestWriting} label={t('modeLabel')} labels={{ normal: t('modeTyping'), writing: t('modeWriting') }} />
         </div>}
         {review && <p role="status" className="border-b bg-muted/50 px-4 py-2 text-center text-[13px] text-muted-foreground sm:px-6">{t(review === 'weak' ? 'result.reviewingWeak' : 'result.reviewing', { count: words.length })}</p>}
-        {mode === 'writing' ? <WritingPractice key={`${list.id}:${displayRun}`} list={list} listName={practiceName(list)} records={selectedRecords} addRecord={addRecord} device={device}
+        {mode === 'writing' ? <WritingPractice key={`${list.id}:${displayRun}`} list={list} listName={practiceName(list)} records={selectedRecords} allLists={wordLists} guest={guest} addRecord={addRecord} device={device}
           review={review !== null} statsVisible={statsVisible} onRun={setWritingRun} onRestart={() => restart()} onReview={reviewMissed} onChooseList={openPicker} />
         : <>
         <PracticeProgress index={session.index} total={words.length} finished={finished} />
         {finished ? <PracticeResult listName={practiceName(list)} words={words} mistakes={session.wordMistakes} review={review !== null} weakReview={review === 'weak' && saveWeakReview !== undefined} result={result} correct={session.attempts - session.mistakes} speed={typingSpeed(session, 0)}
-          device={practiceDevice} record={record} records={selectedRecords} mode={mode} saveState={saveState} onRestart={() => restart()} onReview={reviewMissed} onRetry={retrySave} onChooseList={openPicker} />
+          device={practiceDevice} record={record} records={selectedRecords} allLists={wordLists} guest={guest} mode={mode} saveState={saveState} onRestart={() => restart()} onReview={reviewMissed} onRetry={retrySave} onChooseList={openPicker} />
         : <>
           <WordPrompt key={`${list.id}:${session.index}:${displayRun}`} word={word} recall={recall} comparison={comparison} revealed={session.revealed} showResume={showResume}
             onReveal={reveal} onResume={() => input.current?.focus()} />
