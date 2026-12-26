@@ -68,7 +68,7 @@ export default function AccountBar() {
         </DropdownMenuLabel>
         <DropdownMenuSeparator className="-mx-1" />
         <DropdownMenuItem asChild variant="bare" className={itemClass}>
-          <Link href="/devices"><Monitor aria-hidden="true" />{t('manageDevices')}</Link>
+          <Link href="/settings/devices"><Monitor aria-hidden="true" />{t('manageDevices')}</Link>
         </DropdownMenuItem>
         <DropdownMenuItem variant="bare" className={itemClass} onSelect={() => { setSignOutFailed(false); signOut().catch(() => setSignOutFailed(true)) }}>
           <LogOut aria-hidden="true" />{t('signOut')}

@@ -227,10 +227,10 @@ test('leaving the editor with changes asks with two choices', async ({ page }) =
 const savedPages: { name: string, path: string, title: string, ready: (page: Page) => Promise<void> }[] = [
   { name: 'home', path: '/home', title: 'home sums up the week and suggests what to practise', ready: page => expect(page.getByRole('heading', { name: '練習の状況', level: 1 })).toBeVisible() },
   { name: 'records', path: '/records', title: 'the records page groups the records by day', ready: page => expect(page.locator('[data-record-key]')).toHaveCount(5) },
-  { name: 'devices', path: '/devices', title: 'the devices page lists the devices and their use', ready: page => expect(page.getByRole('heading', { name: 'HHKB', exact: true })).toBeVisible() },
+  { name: 'devices', path: '/settings/devices', title: 'the devices page lists the devices and their use', ready: page => expect(page.getByRole('heading', { name: 'HHKB', exact: true })).toBeVisible() },
   { name: 'words', path: '/words?list=basics', title: 'the words page shows the words of the chosen list', ready: page => expect(page.getByText('experience', { exact: true }).first()).toBeVisible() },
-  { name: 'settings', path: '/settings', title: 'the general settings keep the display languages', ready: page => expect(page.getByRole('heading', { level: 1 })).toBeVisible() },
-  { name: 'input', path: '/input', title: 'the input settings keep their switches', ready: page => expect(page.getByRole('heading', { level: 1 })).toBeVisible() },
+  { name: 'settings', path: '/settings/general', title: 'the general settings keep the display languages', ready: page => expect(page.getByRole('heading', { level: 1 })).toBeVisible() },
+  { name: 'input', path: '/settings/input', title: 'the input settings keep their switches', ready: page => expect(page.getByRole('heading', { level: 1 })).toBeVisible() },
   { name: 'pack-create', path: '/packs/create', title: 'the pack form keeps its fields', ready: page => expect(page.getByRole('heading', { level: 1 })).toBeVisible() },
   // Where the data is kept now is marked once this browser's storage is read.
   { name: 'about', path: '/about', title: 'the about page keeps its sections', ready: page => expect(page.getByText('今の保存先', { exact: true })).toBeVisible() },
@@ -362,7 +362,7 @@ test.describe('signed in', () => {
   })
 
   test('the general settings add the sign-out of every device', async ({ page }) => {
-    await page.goto('/settings')
+    await page.goto('/settings/general')
     await expect(page.getByRole('region', { name: 'ログイン中の端末', exact: true })).toBeVisible()
     await matchAriaFile(page.getByRole('main'), 'signed-in-settings.aria.yml')
   })
@@ -413,7 +413,7 @@ test('a save the browser refuses keeps the draft and alerts in the save bar', as
 
 // Another display language: English, chosen on the general settings and kept in this browser.
 async function useEnglish(page: Page) {
-  await page.goto('/settings')
+  await page.goto('/settings/general')
   await page.locator('label').filter({ has: page.locator('span[lang]', { hasText: 'English' }) }).click()
   await expect(page.getByRole('heading', { level: 1, name: 'General' })).toBeVisible()
 }
@@ -437,7 +437,7 @@ test('the sign-in form keeps its tree in English', async ({ page }) => {
 // so packs or licenses added to the lists do not change the result.
 const growingPages: { name: string, path: string, title: string }[] = [
   { name: 'catalog', path: '/packs/catalog', title: 'the official catalog keeps its heading, link and the parts of a pack' },
-  { name: 'interests', path: '/interests', title: 'the interests page keeps its groups and the controls of the packs' },
+  { name: 'interests', path: '/settings/interests', title: 'the interests page keeps its groups and the controls of the packs' },
   { name: 'landing', path: '/', title: 'the landing page keeps its hero, the try-out and its sections' },
   { name: 'licenses', path: '/about/licenses', title: 'the licenses page keeps its heading, search and the form of an entry' },
 ]

@@ -6,7 +6,7 @@
   - region "関心に合うパック":
     - heading "関心に合うパック" [level=2]
     - link "関心を変える":
-      - /url: /interests
+      - /url: /settings/interests
     - list:
       - listitem:
         - heading [level=3]

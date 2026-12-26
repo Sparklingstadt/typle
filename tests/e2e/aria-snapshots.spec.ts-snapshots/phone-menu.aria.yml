@@ -33,7 +33,7 @@
     - list:
       - listitem:
         - link "設定":
-          - /url: /settings
+          - /url: /settings/general
   - navigation "ヘルプ":
     - paragraph: ヘルプ
     - list:

@@ -120,7 +120,7 @@ export default function Catalog() {
         <section aria-labelledby="catalog-matching" className="space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h2 id="catalog-matching" className="text-base font-bold">{t("matching")}</h2>
-            <Link href="/interests" className="text-sm underline underline-offset-3 hover:text-foreground">{t("changeInterests")}</Link>
+            <Link href="/settings/interests" className="text-sm underline underline-offset-3 hover:text-foreground">{t("changeInterests")}</Link>
           </div>
           {matching.length ? renderEntries(matching, "h3") : <EmptyNote>{t("noMatching")}</EmptyNote>}
         </section>

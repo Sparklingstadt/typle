@@ -48,7 +48,7 @@ for (const { from, to } of [
   })
 }
 
-for (const path of ['/play', '/records', '/rankings', '/edit', '/words', '/create', '/packs/create', '/packs/edit', '/packs/catalog', '/devices', '/interests', '/welcome']) {
+for (const path of ['/play', '/records', '/rankings', '/edit', '/words', '/create', '/packs/create', '/packs/edit', '/packs/catalog', '/settings/devices', '/settings/interests', '/welcome']) {
   test(`${path} opened directly shows one skeleton until its data is there`, async ({ page }) => {
     const errors: string[] = []
     page.on('pageerror', error => errors.push(error.message))

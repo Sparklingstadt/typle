@@ -12,11 +12,11 @@ export const sections: Record<SectionName, { name: LinkName; path: string; email
     { name: "rankings", path: "/rankings" },
   ],
   settings: [
-    { name: "general", path: "/settings" },
-    { name: "input", path: "/input" },
-    { name: "interests", path: "/interests" },
-    { name: "devices", path: "/devices" },
-    { name: "password", path: "/password", emailLogin: true },
+    { name: "general", path: "/settings/general" },
+    { name: "input", path: "/settings/input" },
+    { name: "interests", path: "/settings/interests" },
+    { name: "devices", path: "/settings/devices" },
+    { name: "password", path: "/settings/password", emailLogin: true },
   ],
 }
 
@@ -35,7 +35,7 @@ export const mainNavigation: NavGroup[] = [
     { name: "catalog", path: "/packs/catalog", icon: Library },
     { name: "words", path: "/words", icon: TableProperties },
   ] },
-  { links: [{ section: "settings", path: "/settings", icon: Settings }] },
+  { links: [{ section: "settings", path: "/settings/general", icon: Settings }] },
 ]
 
 export const helpNavigation: NavLink[] = [
